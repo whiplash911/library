@@ -41,7 +41,7 @@ class OverviewControllerTest extends TestCase
         $this->freezeSecond();
         $memberRole = Role::findOrCreate(UserRole::Member, UserRole::GUARD);
         User::factory()->create(['registered_at' => now()->subMonth()])->assignRole($memberRole);
-        $newest = User::factory()->create(['first_name' => 'Даниела', 'last_name' => 'Тодорова', 'registered_at' => now()])->assignRole($memberRole);
+        $newest = User::factory()->create(['first_name' => 'Ð”Ð°Ð½Ð¸ÐµÐ»Ð°', 'last_name' => 'Ð¢Ð¾Ð´Ð¾Ñ€Ð¾Ð²Ð°', 'registered_at' => now()])->assignRole($memberRole);
         User::factory()->pending()->create()->assignRole($memberRole);
         User::factory()->revoked()->create()->assignRole($memberRole);
 
@@ -54,12 +54,12 @@ class OverviewControllerTest extends TestCase
                 ->has('newMembers', 2)
                 ->where('newMembers.0', [
                     'id' => $newest->id,
-                    'fullName' => 'Даниела Тодорова',
-                    'firstName' => 'Даниела',
-                    'lastName' => 'Тодорова',
+                    'fullName' => 'Ð”Ð°Ð½Ð¸ÐµÐ»Ð° Ð¢Ð¾Ð´Ð¾Ñ€Ð¾Ð²Ð°',
+                    'firstName' => 'Ð”Ð°Ð½Ð¸ÐµÐ»Ð°',
+                    'lastName' => 'Ð¢Ð¾Ð´Ð¾Ñ€Ð¾Ð²Ð°',
                     'joinedAt' => now()->toIso8601String(),
                 ])
-                ->has('reservationsToHandle', 4)
+                ->has('reservationsToHandle', 0)
                 ->has('overdueLoans', 3)
                 ->where('stats.overdue.oldestDaysLate', 9));
     }
@@ -67,8 +67,8 @@ class OverviewControllerTest extends TestCase
     public function test_admin_sees_real_book_figures_and_the_latest_books(): void
     {
         $old = Book::factory()->create(['created_at' => now()->subMonth()]);
-        $latest = Book::factory()->create(['title' => 'Под игото', 'created_at' => now()]);
-        $latest->authors()->attach(Author::factory()->create(['name' => 'Иван Вазов']), ['position' => 0]);
+        $latest = Book::factory()->create(['title' => 'ÐŸÐ¾Ð´ Ð¸Ð³Ð¾Ñ‚Ð¾', 'created_at' => now()]);
+        $latest->authors()->attach(Author::factory()->create(['name' => 'Ð˜Ð²Ð°Ð½ Ð’Ð°Ð·Ð¾Ð²']), ['position' => 0]);
         BookCopy::factory()->for($latest)->count(2)->create();
         BookCopy::factory()->for($latest)->status(CopyStatus::Lost)->create();
 
@@ -79,8 +79,8 @@ class OverviewControllerTest extends TestCase
                 ->has('recentBooks', 2)
                 ->where('recentBooks.0', [
                     'id' => $latest->id,
-                    'title' => 'Под игото',
-                    'author' => 'Иван Вазов',
+                    'title' => 'ÐŸÐ¾Ð´ Ð¸Ð³Ð¾Ñ‚Ð¾',
+                    'author' => 'Ð˜Ð²Ð°Ð½ Ð’Ð°Ð·Ð¾Ð²',
                     'copies' => 2,
                     'addedAt' => $latest->created_at?->toIso8601String(),
                 ])

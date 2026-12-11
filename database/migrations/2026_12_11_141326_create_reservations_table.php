@@ -14,17 +14,15 @@ return new class extends Migration
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('book_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('book_copy_id')->nullable()->constrained()->nullOnDelete();
             $table->string('status', 20)->default('pending');
             $table->timestamp('ready_at')->nullable();
             $table->timestamp('pickup_by')->nullable();
-            $table->timestamp('collected_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
             $table->timestamp('cancelled_at')->nullable();
             $table->timestamps();
 
             $table->index(['user_id', 'status']);
-            $table->index(['book_id', 'status']);
+            $table->index(['status', 'created_at']);
         });
     }
 

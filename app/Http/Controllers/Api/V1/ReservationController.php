@@ -16,7 +16,7 @@ class ReservationController extends Controller
     /**
      * List the member's reservations.
      *
-     * Newest first, 20 a page, including cancelled, expired and collected ones.
+     * Newest first, 20 a page, including cancelled and completed ones.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -27,7 +27,7 @@ class ReservationController extends Controller
 
         return ReservationResource::collection(
             $user->reservations()
-                ->with(['book' => fn ($books) => $books->withCatalogueDetails()])
+                ->with(['books' => fn ($books) => $books->withCatalogueDetails()])
                 ->latest()
                 ->latest('id')
                 ->paginate(20),
@@ -46,7 +46,7 @@ class ReservationController extends Controller
         Gate::authorize('cancel', $reservation);
 
         $cancelReservation->handle($reservation);
-        $reservation->load(['book' => fn ($books) => $books->withCatalogueDetails()]);
+        $reservation->load(['books' => fn ($books) => $books->withCatalogueDetails()]);
 
         return ReservationResource::make($reservation);
     }

@@ -1,0 +1,55 @@
+import type { CatalogueBook, FilterOption } from './catalogue';
+
+export type ReservationStatus = 'pending' | 'ready' | 'completed' | 'cancelled';
+
+/** A reservation as the admin list shows it. */
+export type AdminReservation = {
+    id: number;
+    status: ReservationStatus;
+    member: {
+        id: number;
+        full_name: string | null;
+        email: string;
+        card_number: string | null;
+    };
+    books_count: number;
+    first_book_title: string | null;
+    reserved_at: string | null;
+    ready_at: string | null;
+    pickup_by: string | null;
+    completed_at: string | null;
+    cancelled_at: string | null;
+};
+
+export type AdminReservationFilters = {
+    member: string;
+    status: ReservationStatus | null;
+    /** `YYYY-MM-DD`, inclusive. */
+    from: string | null;
+    to: string | null;
+};
+
+/** One reservation with its member and books, for the admin detail page. */
+export type AdminReservationDetail = {
+    id: number;
+    status: ReservationStatus;
+    reserved_at: string | null;
+    ready_at: string | null;
+    pickup_by: string | null;
+    completed_at: string | null;
+    cancelled_at: string | null;
+    /** Books can be added or removed while the reservation is pending or ready. */
+    can_change_books: boolean;
+    member: {
+        id: number;
+        full_name: string | null;
+        email: string;
+        phone: string | null;
+        card_number: string | null;
+    };
+    books: CatalogueBook[];
+};
+
+export type ReservationStatusOption = FilterOption & {
+    value: ReservationStatus;
+};

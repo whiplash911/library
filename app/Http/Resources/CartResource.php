@@ -38,7 +38,7 @@ class CartResource extends JsonResource
     public function toArray(Request $request): array
     {
         $user = $request->user();
-        $reserved = $user instanceof User ? $user->reservations()->active()->count() : 0;
+        $reserved = $user instanceof User ? $user->activeReservedBooks()->count() : 0;
         $limit = (int) config('library.max_active_reservations');
 
         return [
@@ -49,7 +49,7 @@ class CartResource extends JsonResource
             'limits' => [
                 /** How many books a member may hold at once: reservations plus cart. */
                 'max_books' => $limit,
-                /** The member's pending and ready reservations. */
+                /** Books in the member's pending and ready reservations. */
                 'reserved' => $reserved,
                 /** How many more books fit in the cart. */
                 'remaining' => max(0, $limit - $reserved - $this->books->count()),

@@ -20,14 +20,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Library Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Dates are stored in UTC. Calendar days (the last pick-up day, the
+    | reservation date filters, "today" on the overview) follow the library's
+    | own clock.
+    |
+    */
+
+    'timezone' => env('LIBRARY_TIMEZONE', 'Europe/Sofia'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Reservations
     |--------------------------------------------------------------------------
     |
-    | How many books a member may hold at once: active reservations (pending
-    | or ready for pick-up) plus the books in their cart.
+    | How many books a member may hold at once: the books in their active
+    | reservations (pending or ready for pick-up) plus the books in their cart.
+    | And how many days a ready reservation waits at the front desk.
     |
     */
 
     'max_active_reservations' => (int) env('LIBRARY_MAX_RESERVATIONS', 5),
+
+    'pickup_days' => (int) env('LIBRARY_PICKUP_DAYS', 3),
 
 ];

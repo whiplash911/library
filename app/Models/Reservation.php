@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ReservationStatus;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -11,26 +12,26 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A member's request to pick up a book at the front desk.
+ * A member's request to pick up one or more books at the front desk.
  *
- * It is for a catalogue record, not a particular copy: staff set a copy aside
- * (`book_copy_id`) when they mark it ready. `created_at` is when it was placed.
+ * It is for catalogue records, not particular copies. `created_at` is when it
+ * was placed; each status has its own timestamp.
  *
  * @property int $id
  * @property int $user_id
- * @property int $book_id
- * @property int|null $book_copy_id
  * @property ReservationStatus $status
  * @property CarbonImmutable|null $ready_at
  * @property CarbonImmutable|null $pickup_by
- * @property CarbonImmutable|null $collected_at
+ * @property CarbonImmutable|null $completed_at
  * @property CarbonImmutable|null $cancelled_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['book_id', 'status'])]
+#[Fillable(['status'])]
 class Reservation extends Model
 {
     /** @use HasFactory<ReservationFactory> */
@@ -47,12 +48,14 @@ class Reservation extends Model
             'status' => ReservationStatus::class,
             'ready_at' => 'datetime',
             'pickup_by' => 'datetime',
-            'collected_at' => 'datetime',
+            'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
     }
 
     /**
+     * The member who placed the reservation.
+     *
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
@@ -61,21 +64,36 @@ class Reservation extends Model
     }
 
     /**
-     * @return BelongsTo<Book, $this>
+     * @return HasMany<ReservationItem, $this>
      */
-    public function book(): BelongsTo
+    public function items(): HasMany
     {
-        return $this->belongsTo(Book::class);
+        return $this->hasMany(ReservationItem::class);
     }
 
     /**
-     * The copy set aside for pick-up, once the reservation is ready.
+     * The reserved books, in the order they were added.
      *
-     * @return BelongsTo<BookCopy, $this>
+     * @return BelongsToMany<Book, $this>
      */
-    public function copy(): BelongsTo
+    public function books(): BelongsToMany
     {
-        return $this->belongsTo(BookCopy::class, 'book_copy_id');
+        return $this->belongsToMany(Book::class, 'reservation_items')
+            ->withTimestamps()
+            ->orderBy('reservation_items.id');
+    }
+
+    /**
+     * The end of the last pick-up day for a reservation set aside at `$readyAt`,
+     * by the library's clock, returned in UTC for storage.
+     */
+    public static function pickupDeadline(CarbonInterface $readyAt): CarbonImmutable
+    {
+        return CarbonImmutable::instance($readyAt)
+            ->setTimezone(config()->string('library.timezone'))
+            ->addDays(config()->integer('library.pickup_days'))
+            ->endOfDay()
+            ->utc();
     }
 
     /**

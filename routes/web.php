@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ReservationBookController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\ReservationStatusController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserInvitationController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -26,6 +28,12 @@ Route::prefix('administration')->name('admin.')->group(function () {
         Route::post('reservations/{reservation}/books', [ReservationBookController::class, 'store'])->name('reservations.books.store');
         Route::delete('reservations/{reservation}/books/{book}', [ReservationBookController::class, 'destroy'])->name('reservations.books.destroy');
         Route::put('reservations/{reservation}/status', ReservationStatusController::class)->name('reservations.status.update');
+
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::get('users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+        Route::post('users/{user}/invitation', [UserInvitationController::class, 'store'])->name('users.invitation.store');
 
         Route::post('logout', [AdminSessionController::class, 'destroy'])->name('logout');
     });

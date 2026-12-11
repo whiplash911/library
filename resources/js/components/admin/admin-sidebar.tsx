@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { home as adminHome, logout } from '@/routes/admin';
 import { index as reservationsIndex } from '@/routes/admin/reservations';
+import { index as usersIndex } from '@/routes/admin/users';
 
 const menuItemClassName =
     'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-left text-[15px] font-medium text-admin-sidebar-text no-underline hover:bg-white/5 hover:text-white focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-admin-focus';
@@ -33,7 +34,14 @@ export function AdminSidebar() {
             icon: <OverviewIcon />,
             page: { href: adminHome(), isCurrent: isCurrentUrl(adminHome()) },
         },
-        { label: t('Users'), icon: <UsersIcon /> },
+        {
+            label: t('Users'),
+            icon: <UsersIcon />,
+            page: {
+                href: usersIndex(),
+                isCurrent: isCurrentOrParentUrl(usersIndex()),
+            },
+        },
         { label: t('Books'), icon: <BooksIcon /> },
         {
             label: t('Reservations'),

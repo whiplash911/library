@@ -17,14 +17,22 @@ class UserController extends Controller
      * registration. The link is valid for 24 hours. The user cannot log in
      * until they complete it. Admins only.
      *
+     * If the email can't be sent, the account is still created and
+     * `meta.invitation_sent` is `false`: resend the invitation later.
+     *
      * @status 201
      */
     public function store(RegisterUserRequest $request, RegisterUser $registerUser): JsonResponse
     {
-        /** @var array{email: string, card_number?: string|null} $attributes */
+        /** @var array{first_name: string, last_name: string, email: string, phone: string, card_number?: string|null} $attributes */
         $attributes = $request->validated();
+        $result = $registerUser->handle($attributes);
 
-        return UserResource::make($registerUser->handle($attributes))
+        return UserResource::make($result->user)
+            ->additional(['meta' => [
+                /** Whether the registration email was sent. */
+                'invitation_sent' => $result->invitationSent,
+            ]])
             ->response()
             ->setStatusCode(201);
     }

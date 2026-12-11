@@ -1,5 +1,7 @@
+import { Link } from '@inertiajs/react';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
+import { create as registerUser } from '@/routes/admin/users';
 
 const buttonClassName =
     'h-11 cursor-pointer rounded-lg px-4 text-[15px] whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-admin-focus';
@@ -43,13 +45,12 @@ export function AdminTopbar() {
                 />
             </form>
             <div className="ml-auto flex flex-wrap gap-2.5">
-                <button
-                    type="button"
-                    onClick={comingSoon}
-                    className={`${buttonClassName} border border-admin-field-border bg-admin-surface font-medium text-admin-text hover:bg-admin-surface-sunken`}
+                <Link
+                    href={registerUser()}
+                    className={`${buttonClassName} inline-flex items-center border border-admin-field-border bg-admin-surface font-medium text-admin-text no-underline hover:bg-admin-surface-sunken`}
                 >
                     {t('Register member')}
-                </button>
+                </Link>
                 <button
                     type="button"
                     onClick={comingSoon}

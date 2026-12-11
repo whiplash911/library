@@ -130,17 +130,18 @@ class User extends Authenticatable
     }
 
     /**
-     * The user's first and last name, or null while registration is pending.
+     * The user's first and last name, or null when none was given (members
+     * invited before staff entered names at registration).
      *
-     * @return Attribute<string|null, never>
+     * @return Attribute<non-empty-string|null, never>
      */
     protected function fullName(): Attribute
     {
-        return Attribute::get(
-            fn (): ?string => $this->isRegistered()
-                ? trim("{$this->first_name} {$this->last_name}")
-                : null,
-        );
+        return Attribute::get(function (): ?string {
+            $name = trim("{$this->first_name} {$this->last_name}");
+
+            return $name === '' ? null : $name;
+        });
     }
 
     /**

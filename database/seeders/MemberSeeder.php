@@ -82,10 +82,10 @@ class MemberSeeder extends Seeder
         $invitedAt = CarbonImmutable::instance(fake()->dateTimeBetween('-30 days'));
 
         return [
-            'first_name' => null,
-            'last_name' => null,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
             'email' => $this->email($firstName, $lastName, $index),
-            'phone' => null,
+            'phone' => $this->phone(),
             'email_verified_at' => null,
             'password' => null,
             'registered_at' => null,
@@ -115,7 +115,7 @@ class MemberSeeder extends Seeder
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $this->email($firstName, $lastName, $index),
-            'phone' => fake()->boolean(60) ? '+3598'.fake()->randomElement(['7', '8', '9']).fake()->numerify('#######') : null,
+            'phone' => fake()->boolean(60) ? $this->phone() : null,
             'email_verified_at' => $registeredAt,
             'password' => $password,
             'registered_at' => $registeredAt,
@@ -124,6 +124,14 @@ class MemberSeeder extends Seeder
             'created_at' => $invitedAt,
             'updated_at' => $revokedAt ?? $registeredAt,
         ];
+    }
+
+    /**
+     * A Bulgarian mobile number in international format, e.g. +359881234567.
+     */
+    private function phone(): string
+    {
+        return '+3598'.fake()->randomElement(['7', '8', '9']).fake()->numerify('#######');
     }
 
     /**

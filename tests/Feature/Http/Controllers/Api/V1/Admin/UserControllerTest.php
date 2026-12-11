@@ -13,6 +13,8 @@ class UserControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    private const array DETAILS = ['first_name' => 'Мария', 'last_name' => 'Петрова', 'phone' => '+359881234567'];
+
     public function test_returns_401_when_no_token_is_provided(): void
     {
         $this->postJson(route('api.v1.admin.users.store'), ['email' => 'reader@example.com'])
@@ -35,14 +37,19 @@ class UserControllerTest extends TestCase
         Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->postJson(route('api.v1.admin.users.store'), [
+            'first_name' => 'Мария',
+            'last_name' => 'Петрова',
             'email' => 'Reader@Example.com',
+            'phone' => '+359 88 123 4567',
             'card_number' => 'LIB-0001',
         ])
             ->assertCreated()
             ->assertJsonPath('data.email', 'reader@example.com')
             ->assertJsonPath('data.card_number', 'LIB-0001')
             ->assertJsonPath('data.is_registered', false)
-            ->assertJsonPath('data.roles', ['member']);
+            ->assertJsonPath('data.roles', ['member'])
+            ->assertJsonPath('data.phone', '+359881234567')
+            ->assertJsonPath('meta.invitation_sent', true);
 
         $user = User::query()->where('email', 'reader@example.com')->sole();
         $this->assertNull($user->password);
@@ -55,11 +62,11 @@ class UserControllerTest extends TestCase
         Notification::fake();
         Sanctum::actingAs(User::factory()->admin()->create());
 
-        $this->postJson(route('api.v1.admin.users.store'), ['email' => 'one@example.com', 'card_number' => ''])
+        $this->postJson(route('api.v1.admin.users.store'), [...self::DETAILS, 'email' => 'one@example.com', 'card_number' => ''])
             ->assertCreated()
             ->assertJsonPath('data.card_number', null);
 
-        $this->postJson(route('api.v1.admin.users.store'), ['email' => 'two@example.com'])
+        $this->postJson(route('api.v1.admin.users.store'), [...self::DETAILS, 'email' => 'two@example.com'])
             ->assertCreated()
             ->assertJsonPath('data.card_number', null);
     }
@@ -70,6 +77,7 @@ class UserControllerTest extends TestCase
         User::factory()->create(['email' => 'taken@example.com', 'card_number' => 'LIB-0001']);
 
         $this->postJson(route('api.v1.admin.users.store'), [
+            ...self::DETAILS,
             'email' => 'TAKEN@example.com',
             'card_number' => 'LIB-0001',
         ])
@@ -77,12 +85,12 @@ class UserControllerTest extends TestCase
             ->assertJsonValidationErrors(['email', 'card_number']);
     }
 
-    public function test_rejects_a_missing_email_with_422(): void
+    public function test_rejects_missing_details_with_422(): void
     {
         Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->postJson(route('api.v1.admin.users.store'), [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('email');
+            ->assertJsonValidationErrors(['first_name', 'last_name', 'email', 'phone']);
     }
 }

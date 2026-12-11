@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -24,7 +25,7 @@ class RegisterUser
                 'card_number' => $attributes['card_number'] ?? null,
             ]);
 
-            $user->assignRole(Role::findOrCreate('member', 'web'));
+            $user->assignRole(Role::findOrCreate(UserRole::Member, UserRole::GUARD));
 
             return $user;
         });

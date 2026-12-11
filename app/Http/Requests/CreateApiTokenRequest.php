@@ -3,29 +3,21 @@
 namespace App\Http\Requests;
 
 use App\Enums\ApiClient;
+use App\Http\Requests\Concerns\NormalizesEmail;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CreateApiTokenRequest extends FormRequest
 {
+    use NormalizesEmail;
+
     /**
      * Anyone may attempt to log in.
      */
     public function authorize(): bool
     {
         return true;
-    }
-
-    /**
-     * Emails are stored and matched in lowercase.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (is_string($this->input('email'))) {
-            $this->merge(['email' => Str::lower(trim($this->input('email')))]);
-        }
     }
 
     /**

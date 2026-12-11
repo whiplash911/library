@@ -74,10 +74,7 @@ class UserControllerTest extends TestCase
             'card_number' => 'LIB-0001',
         ])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors([
-                'email' => 'The email has already been taken.',
-                'card_number' => 'The card number has already been taken.',
-            ]);
+            ->assertJsonValidationErrors(['email', 'card_number']);
     }
 
     public function test_rejects_a_missing_email_with_422(): void
@@ -86,6 +83,6 @@ class UserControllerTest extends TestCase
 
         $this->postJson(route('api.v1.admin.users.store'), [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['email' => 'The email field is required.']);
+            ->assertJsonValidationErrors('email');
     }
 }

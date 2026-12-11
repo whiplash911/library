@@ -79,7 +79,7 @@ class ApiTokenControllerTest extends TestCase
             'client' => 'desktop',
         ])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['client' => 'The selected client is invalid.']);
+            ->assertJsonValidationErrors('client');
     }
 
     public function test_returns_401_when_no_token_is_provided(): void

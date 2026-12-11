@@ -44,7 +44,7 @@ class UserInvitationControllerTest extends TestCase
 
         $this->postJson(route('api.v1.admin.users.invitation.store', $user))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['user' => 'This user has already completed registration.']);
+            ->assertJsonValidationErrors('user');
 
         Notification::assertNothingSent();
     }

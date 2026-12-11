@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
@@ -36,6 +37,6 @@ class LocalAdminSeeder extends Seeder
             'registered_at' => $admin->registered_at ?? now(),
         ])->save();
 
-        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $admin->assignRole(Role::findOrCreate(UserRole::Admin, UserRole::GUARD));
     }
 }

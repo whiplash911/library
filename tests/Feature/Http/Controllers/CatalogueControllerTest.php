@@ -24,7 +24,7 @@ class CatalogueControllerTest extends TestCase
         $this->seed(GenreSeeder::class);
     }
 
-    public function test_guests_see_the_newest_books_first_with_bulgarian_filter_labels(): void
+    public function test_guests_see_the_newest_books_first_with_the_filter_options(): void
     {
         $older = $this->book('Под игото', 'Иван Вазов', addedDaysAgo: 3, copies: 2);
         $newest = $this->book('Middlemarch', 'George Eliot', addedDaysAgo: 0, copies: 1, language: 'en');
@@ -57,7 +57,7 @@ class CatalogueControllerTest extends TestCase
                     'available' => false,
                     'sort' => 'newest',
                 ])
-                ->where('options.genres.0', ['value' => 'fiction', 'label' => 'Художествена литература'])
+                ->where('options.genres.0.value', 'fiction')
                 ->where('auth.user', null));
     }
 

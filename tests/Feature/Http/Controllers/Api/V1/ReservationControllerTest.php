@@ -53,10 +53,9 @@ class ReservationControllerTest extends TestCase
         $reservation = Reservation::factory()->for($member)->collected()->create();
         Sanctum::actingAs($member);
 
-        $this->withHeader('Accept-Language', 'bg')
-            ->deleteJson(route('api.v1.reservations.destroy', $reservation))
+        $this->deleteJson(route('api.v1.reservations.destroy', $reservation))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['reservation' => 'Тази резервация вече не може да бъде отменена.']);
+            ->assertJsonValidationErrors('reservation');
 
         $this->assertSame(ReservationStatus::Collected, $reservation->refresh()->status);
     }

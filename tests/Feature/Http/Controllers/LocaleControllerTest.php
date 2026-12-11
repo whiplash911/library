@@ -20,11 +20,11 @@ class LocaleControllerTest extends TestCase
                 ->where('translations', []));
     }
 
-    public function test_rejects_an_unsupported_language(): void
+    public function test_rejects_an_unsupported_language_and_keeps_the_current_one(): void
     {
         $this->from(route('login'))
             ->put(route('locale.update'), ['locale' => 'de'])
-            ->assertSessionHasErrors(['locale' => 'Избраната стойност за език е невалидна.'])
+            ->assertSessionHasErrors('locale')
             ->assertSessionMissing('locale');
     }
 }

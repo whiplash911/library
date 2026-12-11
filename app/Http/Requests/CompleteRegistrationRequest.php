@@ -2,29 +2,21 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\NormalizesEmail;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class CompleteRegistrationRequest extends FormRequest
 {
+    use NormalizesEmail;
+
     /**
      * Anyone holding a valid invitation link may complete the registration.
      */
     public function authorize(): bool
     {
         return true;
-    }
-
-    /**
-     * Emails are stored and matched in lowercase.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (is_string($this->input('email'))) {
-            $this->merge(['email' => Str::lower(trim($this->input('email')))]);
-        }
     }
 
     /**

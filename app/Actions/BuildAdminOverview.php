@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\UserRole;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\User;
@@ -68,7 +69,7 @@ class BuildAdminOverview
     {
         return User::query()
             ->active()
-            ->whereHas('roles', fn (Builder $roles) => $roles->where('name', 'member'));
+            ->whereHas('roles', fn (Builder $roles) => $roles->where('name', UserRole::Member));
     }
 
     /**

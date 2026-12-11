@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -69,7 +70,7 @@ class UserFactory extends Factory
     public function member(): static
     {
         return $this->afterCreating(function (User $user): void {
-            $user->assignRole(Role::findOrCreate('member', 'web'));
+            $user->assignRole(Role::findOrCreate(UserRole::Member, UserRole::GUARD));
         });
     }
 
@@ -79,7 +80,7 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->afterCreating(function (User $user): void {
-            $user->assignRole(Role::findOrCreate('admin', 'web'));
+            $user->assignRole(Role::findOrCreate(UserRole::Admin, UserRole::GUARD));
         });
     }
 }

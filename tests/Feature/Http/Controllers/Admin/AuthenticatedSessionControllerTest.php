@@ -16,8 +16,7 @@ class AuthenticatedSessionControllerTest extends TestCase
         $this->get('/administration/login')
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('admin/auth/login')
-                ->where('translations.Administrator sign in', 'Вход за администратори'));
+                ->component('admin/auth/login'));
     }
 
     public function test_admin_logs_in_and_is_redirected_to_the_admin_home(): void
@@ -39,7 +38,7 @@ class AuthenticatedSessionControllerTest extends TestCase
         $this->from(route('admin.login'))
             ->post(route('admin.login.store'), ['email' => $member->email, 'password' => 'password'])
             ->assertRedirect(route('admin.login'))
-            ->assertSessionHasErrors(['email' => 'Грешен имейл или парола.']);
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
 
         $this->assertGuest();
     }
@@ -50,7 +49,7 @@ class AuthenticatedSessionControllerTest extends TestCase
 
         $this->from(route('admin.login'))
             ->post(route('admin.login.store'), ['email' => $admin->email, 'password' => 'password'])
-            ->assertSessionHasErrors(['email' => 'Грешен имейл или парола.']);
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
 
         $this->assertGuest();
     }
@@ -61,7 +60,7 @@ class AuthenticatedSessionControllerTest extends TestCase
 
         $this->from(route('admin.login'))
             ->post(route('admin.login.store'), ['email' => $admin->email, 'password' => 'password'])
-            ->assertSessionHasErrors(['email' => 'Грешен имейл или парола.']);
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
 
         $this->assertGuest();
     }
@@ -72,19 +71,9 @@ class AuthenticatedSessionControllerTest extends TestCase
 
         $this->from(route('admin.login'))
             ->post(route('admin.login.store'), ['email' => $admin->email, 'password' => 'wrong-password'])
-            ->assertSessionHasErrors(['email' => 'Грешен имейл или парола.']);
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
 
         $this->assertGuest();
-    }
-
-    public function test_rejects_empty_credentials_with_bulgarian_messages(): void
-    {
-        $this->from(route('admin.login'))
-            ->post(route('admin.login.store'), [])
-            ->assertSessionHasErrors([
-                'email' => 'Полето имейл е задължително.',
-                'password' => 'Полето парола е задължително.',
-            ]);
     }
 
     public function test_signed_in_admin_skips_the_login_page(): void
@@ -99,6 +88,15 @@ class AuthenticatedSessionControllerTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())
             ->post(route('admin.logout'))
             ->assertRedirect(route('admin.login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_rejects_empty_credentials(): void
+    {
+        $this->from(route('admin.login'))
+            ->post(route('admin.login.store'), [])
+            ->assertSessionHasErrors(['email', 'password']);
 
         $this->assertGuest();
     }

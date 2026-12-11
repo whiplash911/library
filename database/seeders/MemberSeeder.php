@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -48,7 +49,7 @@ class MemberSeeder extends Seeder
                 : null;
         }
 
-        $memberRole = Role::findOrCreate('member', 'web');
+        $memberRole = Role::findOrCreate(UserRole::Member, UserRole::GUARD);
 
         foreach (array_chunk($rows, 250) as $chunk) {
             $emails = array_column($chunk, 'email');

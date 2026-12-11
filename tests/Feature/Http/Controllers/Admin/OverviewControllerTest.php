@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Admin;
 
 use App\Enums\CopyStatus;
+use App\Enums\UserRole;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\BookCopy;
@@ -38,7 +39,7 @@ class OverviewControllerTest extends TestCase
     public function test_admin_sees_real_member_figures_and_the_newest_members(): void
     {
         $this->freezeSecond();
-        $memberRole = Role::findOrCreate('member', 'web');
+        $memberRole = Role::findOrCreate(UserRole::Member, UserRole::GUARD);
         User::factory()->create(['registered_at' => now()->subMonth()])->assignRole($memberRole);
         $newest = User::factory()->create(['first_name' => 'Даниела', 'last_name' => 'Тодорова', 'registered_at' => now()])->assignRole($memberRole);
         User::factory()->pending()->create()->assignRole($memberRole);

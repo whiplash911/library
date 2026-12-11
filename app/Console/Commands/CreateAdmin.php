@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -51,7 +52,7 @@ class CreateAdmin extends Command
                 'registered_at' => now(),
             ])->save();
 
-            $admin->assignRole(Role::findOrCreate('admin', 'web'));
+            $admin->assignRole(Role::findOrCreate(UserRole::Admin, UserRole::GUARD));
 
             return $admin;
         });

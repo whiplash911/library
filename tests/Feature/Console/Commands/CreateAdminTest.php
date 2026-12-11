@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Console\Commands;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ class CreateAdminTest extends TestCase
 
         $admin = User::query()->where('email', 'head@library.test')->sole();
         $this->assertTrue($admin->isRegistered());
-        $this->assertTrue($admin->hasRole('admin'));
+        $this->assertTrue($admin->hasRole(UserRole::Admin));
         $this->postJson(route('api.v1.tokens.store'), [
             'email' => 'head@library.test',
             'password' => 'correct-horse',
@@ -38,7 +39,7 @@ class CreateAdminTest extends TestCase
             '--first-name' => 'Grace',
             '--last-name' => 'Hopper',
             '--password' => 'correct-horse',
-        ])->expectsOutputToContain('Стойността в полето имейл вече е заета.')->assertFailed();
+        ])->assertFailed();
 
         $this->assertSame(1, User::query()->count());
     }

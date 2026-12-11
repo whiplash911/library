@@ -23,7 +23,7 @@ The library is Bulgarian, but the app should work in other languages too, starti
 ## Consequences
 
 - A new string with no Bulgarian entry shows in English. Missing keys are a review item.
-- Tests run in `bg` (`APP_LOCALE=bg` in `phpunit.xml`) and assert Bulgarian messages. Laravel's test client sends `Accept-Language: en` by default, so API tests get English unless they send `Accept-Language: bg`.
+- Tests run in `bg` (`APP_LOCALE=bg` in `phpunit.xml`) but never assert wording or translations; one test checks the language switch ([ADR 13](0013-tests-after-acceptance-no-localisation-tests.md)).
 
 ## Key code
 

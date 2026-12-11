@@ -60,7 +60,7 @@ class RegistrationControllerTest extends TestCase
 
         $this->postJson(route('api.v1.registration.complete'), $this->payload($user, $token))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['token' => 'This registration link is invalid or has expired. Ask the library to send you a new one.']);
+            ->assertJsonValidationErrors('token');
 
         $this->assertNull($user->refresh()->registered_at);
     }
@@ -104,7 +104,7 @@ class RegistrationControllerTest extends TestCase
 
         $this->postJson(route('api.v1.registration.complete'), $this->payload($user, $token, ['phone' => $phone]))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['phone' => 'Enter the phone number in international format, e.g. +359888123456.']);
+            ->assertJsonValidationErrors('phone');
     }
 
     public function test_rejects_a_missing_name_and_unconfirmed_password_with_422(): void
@@ -117,11 +117,7 @@ class RegistrationControllerTest extends TestCase
             'password_confirmation' => 'something-else',
         ]))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors([
-                'first_name' => 'The first name field is required.',
-                'last_name' => 'The last name field is required.',
-                'password' => 'The password field confirmation does not match.',
-            ]);
+            ->assertJsonValidationErrors(['first_name', 'last_name', 'password']);
     }
 
     /**

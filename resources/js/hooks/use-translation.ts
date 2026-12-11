@@ -22,11 +22,14 @@ export function useTranslation(): {
 
     const t = useCallback<TranslateFn>(
         (key, replacements = {}) =>
-            Object.entries(replacements).reduce(
-                (text, [placeholder, value]) =>
-                    text.replaceAll(`:${placeholder}`, String(value)),
-                translations[key] ?? key,
-            ),
+            Object.entries(replacements)
+                // Longest names first, as Laravel does, so `:to` can't eat into `:total`.
+                .sort(([a], [b]) => b.length - a.length)
+                .reduce(
+                    (text, [placeholder, value]) =>
+                        text.replaceAll(`:${placeholder}`, String(value)),
+                    translations[key] ?? key,
+                ),
         [translations],
     );
 

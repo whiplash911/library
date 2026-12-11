@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\AuthenticatedSessionController as AdminSessionController;
 use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\ReservationBookController;
+use App\Http\Controllers\Admin\ReservationController;
+use App\Http\Controllers\Admin\ReservationStatusController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Middleware\EnsureUserIsAdmin;
@@ -17,6 +20,13 @@ Route::prefix('administration')->name('admin.')->group(function () {
 
     Route::middleware(EnsureUserIsAdmin::class)->group(function () {
         Route::get('/', OverviewController::class)->name('home');
+
+        Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
+        Route::get('reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');
+        Route::post('reservations/{reservation}/books', [ReservationBookController::class, 'store'])->name('reservations.books.store');
+        Route::delete('reservations/{reservation}/books/{book}', [ReservationBookController::class, 'destroy'])->name('reservations.books.destroy');
+        Route::put('reservations/{reservation}/status', ReservationStatusController::class)->name('reservations.status.update');
+
         Route::post('logout', [AdminSessionController::class, 'destroy'])->name('logout');
     });
 });

@@ -17,7 +17,7 @@ class CartCheckoutControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_reserves_every_book_in_the_cart_and_empties_it(): void
+    public function test_reserves_every_book_in_the_cart_as_one_reservation_and_empties_it(): void
     {
         $member = User::factory()->member()->create();
         $cart = Cart::factory()->for($member)->create();
@@ -29,16 +29,15 @@ class CartCheckoutControllerTest extends TestCase
 
         $this->postJson(route('api.v1.cart.checkout'))
             ->assertCreated()
-            ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.status', 'pending')
-            ->assertJsonPath('data.0.book.title', 'Под игото')
-            ->assertJsonPath('data.1.book.title', 'Тютюн')
-            ->assertJsonPath('data.0.pickup_by', null);
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonCount(2, 'data.books')
+            ->assertJsonPath('data.books.0.title', 'Под игото')
+            ->assertJsonPath('data.books.1.title', 'Тютюн')
+            ->assertJsonPath('data.pickup_by', null);
 
-        $this->assertSame(
-            [$first->id, $second->id],
-            $member->reservations()->where('status', ReservationStatus::Pending)->orderBy('id')->pluck('book_id')->all(),
-        );
+        $reservation = $member->reservations()->sole();
+        $this->assertSame(ReservationStatus::Pending, $reservation->status);
+        $this->assertSame([$first->id, $second->id], $reservation->books()->pluck('books.id')->all());
         $this->assertModelMissing($cart);
     }
 
@@ -60,7 +59,7 @@ class CartCheckoutControllerTest extends TestCase
         $alreadyReserved = $this->lendableBook('Бай Ганьо');
         $cart->books()->attach([$fine->id, $lostItsCopies->id, $alreadyReserved->id]);
         $lostItsCopies->copies()->update(['status' => CopyStatus::Lost]);
-        Reservation::factory()->for($member)->for($alreadyReserved)->create();
+        Reservation::factory()->for($member)->withBooks($alreadyReserved)->create();
         Sanctum::actingAs($member);
 
         $this->postJson(route('api.v1.cart.checkout'))
@@ -77,7 +76,7 @@ class CartCheckoutControllerTest extends TestCase
         $member = User::factory()->member()->create();
         $cart = Cart::factory()->for($member)->create();
         $cart->books()->attach([$this->lendableBook('Под игото')->id, $this->lendableBook('Тютюн')->id]);
-        Reservation::factory()->for($member)->create();
+        Reservation::factory()->for($member)->withBooks(1)->create();
         Sanctum::actingAs($member);
 
         $this->postJson(route('api.v1.cart.checkout'))

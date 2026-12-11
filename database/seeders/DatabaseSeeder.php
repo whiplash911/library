@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      *
      * Reference data (roles, genres) is seeded everywhere; the dummy admin,
-     * members and books only in the local environment.
+     * members, books and reservations only in the local environment.
      */
     public function run(): void
     {
@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
                 LocalAdminSeeder::class,
                 MemberSeeder::class,
                 BookSeeder::class,
+                ReservationSeeder::class,
             ]);
         }
     }

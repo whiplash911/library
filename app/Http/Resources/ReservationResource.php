@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Expects `book` loaded with catalogue details.
+ * Expects `books` loaded with catalogue details.
  *
  * @mixin Reservation
  */
@@ -22,14 +22,15 @@ class ReservationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            /** pending: staff haven't set a copy aside yet; ready: waiting at the front desk until `pickup_by`. */
+            /** pending: staff haven't set the books aside yet; ready: waiting at the front desk until `pickup_by`; completed: picked up; cancelled. */
             'status' => $this->status,
-            'book' => CatalogueBookResource::make($this->whenLoaded('book')),
+            /** The reserved books, in the order they were added. */
+            'books' => CatalogueBookResource::collection($this->whenLoaded('books')),
             'reserved_at' => $this->created_at?->toIso8601String(),
             'ready_at' => $this->ready_at?->toIso8601String(),
-            /** Last day to pick the book up, once it is ready. */
+            /** Last day to pick the books up, once it is ready. */
             'pickup_by' => $this->pickup_by?->toIso8601String(),
-            'collected_at' => $this->collected_at?->toIso8601String(),
+            'completed_at' => $this->completed_at?->toIso8601String(),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
         ];
     }

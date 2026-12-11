@@ -82,11 +82,13 @@ class Book extends Model
     }
 
     /**
-     * @return HasMany<Reservation, $this>
+     * Reservations that include this book.
+     *
+     * @return BelongsToMany<Reservation, $this>
      */
-    public function reservations(): HasMany
+    public function reservations(): BelongsToMany
     {
-        return $this->hasMany(Reservation::class);
+        return $this->belongsToMany(Reservation::class, 'reservation_items')->withTimestamps();
     }
 
     /**

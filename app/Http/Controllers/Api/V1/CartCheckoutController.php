@@ -16,7 +16,7 @@ class CartCheckoutController extends Controller
     /**
      * Reserve every book in the cart.
      *
-     * Creates one pending reservation per book and empties the cart. All or
+     * Creates one pending reservation holding every book and empties the cart. All or
      * nothing: if any book can no longer be reserved, nothing is reserved, the
      * cart is kept, and `errors.cart` lists every problem. Members only.
      *
@@ -28,13 +28,10 @@ class CartCheckoutController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $reservations = Reservation::query()
-            ->whereKey($reserveCartBooks->handle($user)->modelKeys())
-            ->with(['book' => fn ($books) => $books->withCatalogueDetails()])
-            ->orderBy('id')
-            ->get();
+        $reservation = $reserveCartBooks->handle($user)
+            ->load(['books' => fn ($books) => $books->withCatalogueDetails()]);
 
-        return ReservationResource::collection($reservations)
+        return ReservationResource::make($reservation)
             ->response()
             ->setStatusCode(201);
     }

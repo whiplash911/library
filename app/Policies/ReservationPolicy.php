@@ -27,6 +27,15 @@ class ReservationPolicy
     }
 
     /**
+     * Determine whether the user can see and handle every member's reservations:
+     * change their books and status. Staff only.
+     */
+    public function manage(User $user): bool
+    {
+        return $user->canLogIn() && $user->hasRole(UserRole::Admin);
+    }
+
+    /**
      * Determine whether the user can cancel the reservation: only their own.
      * Anyone else's is "not found", so ids don't reveal other members' reservations.
      */

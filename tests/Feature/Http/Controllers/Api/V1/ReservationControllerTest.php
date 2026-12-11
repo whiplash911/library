@@ -16,9 +16,9 @@ class ReservationControllerTest extends TestCase
     public function test_lists_only_the_members_own_reservations_newest_first(): void
     {
         $member = User::factory()->member()->create();
-        $old = Reservation::factory()->for($member)->collected()->create(['created_at' => now()->subMonth()]);
-        $new = Reservation::factory()->for($member)->ready()->create();
-        Reservation::factory()->create();
+        $old = Reservation::factory()->for($member)->completed()->withBooks(1)->create(['created_at' => now()->subMonth()]);
+        $new = Reservation::factory()->for($member)->ready()->withBooks(2)->create();
+        Reservation::factory()->withBooks(1)->create();
         Sanctum::actingAs($member);
 
         $this->getJson(route('api.v1.reservations.index'))
@@ -26,7 +26,8 @@ class ReservationControllerTest extends TestCase
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.id', $new->id)
             ->assertJsonPath('data.0.status', 'ready')
-            ->assertJsonPath('data.0.book.id', $new->book_id)
+            ->assertJsonCount(2, 'data.0.books')
+            ->assertJsonPath('data.0.books.0.id', $new->books()->first()?->id)
             ->assertJsonPath('data.0.pickup_by', $new->pickup_by?->toIso8601String())
             ->assertJsonPath('data.1.id', $old->id)
             ->assertJsonPath('meta.total', 2);
@@ -47,17 +48,17 @@ class ReservationControllerTest extends TestCase
         $this->assertSame(ReservationStatus::Cancelled, $reservation->refresh()->status);
     }
 
-    public function test_rejects_cancelling_a_collected_reservation_with_422(): void
+    public function test_rejects_cancelling_a_completed_reservation_with_422(): void
     {
         $member = User::factory()->member()->create();
-        $reservation = Reservation::factory()->for($member)->collected()->create();
+        $reservation = Reservation::factory()->for($member)->completed()->create();
         Sanctum::actingAs($member);
 
         $this->deleteJson(route('api.v1.reservations.destroy', $reservation))
             ->assertUnprocessable()
             ->assertJsonValidationErrors('reservation');
 
-        $this->assertSame(ReservationStatus::Collected, $reservation->refresh()->status);
+        $this->assertSame(ReservationStatus::Completed, $reservation->refresh()->status);
     }
 
     public function test_returns_404_for_another_members_reservation(): void

@@ -16,7 +16,10 @@ use Illuminate\Validation\ValidationException;
  */
 class AddBookToCart
 {
-    public function __construct(private FindActiveCart $findActiveCart) {}
+    public function __construct(
+        private FindActiveCart $findActiveCart,
+        private CheckBookCanBeReserved $checkBookCanBeReserved,
+    ) {}
 
     /**
      * @throws ValidationException
@@ -35,25 +38,14 @@ class AddBookToCart
                 return $cart;
             }
 
-            if (! $book->circulatingCopies()->exists()) {
-                throw ValidationException::withMessages([
-                    'book_id' => __('This book can\'t be reserved: the library has no copies to lend.'),
-                ]);
-            }
+            $problem = $this->checkBookCanBeReserved->handle($user, $book, $cart?->books()->count() ?? 0);
 
-            if ($user->reservations()->active()->whereBelongsTo($book)->exists()) {
-                throw ValidationException::withMessages([
-                    'book_id' => __('You have already reserved this book.'),
-                ]);
-            }
-
-            $limit = (int) config('library.max_active_reservations');
-            $held = $user->reservations()->active()->count() + ($cart?->books()->count() ?? 0);
-
-            if ($held >= $limit) {
-                throw ValidationException::withMessages([
-                    'book_id' => __('You can hold at most :max books at a time, including the books in your cart.', ['max' => $limit]),
-                ]);
+            if ($problem !== null) {
+                throw ValidationException::withMessages(['book_id' => match ($problem) {
+                    CheckBookCanBeReserved::NoCopies => __('This book can\'t be reserved: the library has no copies to lend.'),
+                    CheckBookCanBeReserved::AlreadyReserved => __('You have already reserved this book.'),
+                    CheckBookCanBeReserved::OverLimit => __('You can hold at most :max books at a time, including the books in your cart.', ['max' => $this->checkBookCanBeReserved->limit()]),
+                }]);
             }
 
             $cart ??= $user->cart()->create(['expires_at' => now()]);

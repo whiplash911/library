@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { home as adminHome, logout } from '@/routes/admin';
+import { index as reservationsIndex } from '@/routes/admin/reservations';
 
 const menuItemClassName =
     'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-left text-[15px] font-medium text-admin-sidebar-text no-underline hover:bg-white/5 hover:text-white focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-admin-focus';
@@ -15,14 +16,33 @@ const menuItemClassName =
 export function AdminSidebar() {
     const { auth } = usePage().props;
     const { t } = useTranslation();
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const comingSoon = useComingSoon();
 
-    /** Sections still to be built open a "coming soon" note instead of a page. */
-    const plannedSections: { label: string; icon: ReactNode }[] = [
+    /**
+     * The menu, in order. Built sections link to their page and stay current on
+     * their sub-pages; sections still to be built open a "coming soon" note.
+     */
+    const sections: {
+        label: string;
+        icon: ReactNode;
+        page?: { href: ReturnType<typeof adminHome>; isCurrent: boolean };
+    }[] = [
+        {
+            label: t('Overview'),
+            icon: <OverviewIcon />,
+            page: { href: adminHome(), isCurrent: isCurrentUrl(adminHome()) },
+        },
         { label: t('Users'), icon: <UsersIcon /> },
         { label: t('Books'), icon: <BooksIcon /> },
-        { label: t('Reservations'), icon: <ReservationsIcon /> },
+        {
+            label: t('Reservations'),
+            icon: <ReservationsIcon />,
+            page: {
+                href: reservationsIndex(),
+                isCurrent: isCurrentOrParentUrl(reservationsIndex()),
+            },
+        },
         { label: t('Reports'), icon: <ReportsIcon /> },
     ];
 
@@ -36,30 +56,34 @@ export function AdminSidebar() {
             </div>
 
             <nav className="flex flex-col gap-1">
-                <Link
-                    href={adminHome()}
-                    aria-current={
-                        isCurrentUrl(adminHome()) ? 'page' : undefined
-                    }
-                    className={cn(
-                        menuItemClassName,
-                        'aria-[current=page]:bg-admin-sidebar-active aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-admin-sidebar-active-ring)]',
-                    )}
-                >
-                    <OverviewIcon />
-                    <span className="grow">{t('Overview')}</span>
-                </Link>
-                {plannedSections.map((section) => (
-                    <button
-                        key={section.label}
-                        type="button"
-                        onClick={comingSoon}
-                        className={menuItemClassName}
-                    >
-                        {section.icon}
-                        <span className="grow">{section.label}</span>
-                    </button>
-                ))}
+                {sections.map((section) =>
+                    section.page ? (
+                        <Link
+                            key={section.label}
+                            href={section.page.href}
+                            aria-current={
+                                section.page.isCurrent ? 'page' : undefined
+                            }
+                            className={cn(
+                                menuItemClassName,
+                                'aria-[current=page]:bg-admin-sidebar-active aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-admin-sidebar-active-ring)]',
+                            )}
+                        >
+                            {section.icon}
+                            <span className="grow">{section.label}</span>
+                        </Link>
+                    ) : (
+                        <button
+                            key={section.label}
+                            type="button"
+                            onClick={comingSoon}
+                            className={menuItemClassName}
+                        >
+                            {section.icon}
+                            <span className="grow">{section.label}</span>
+                        </button>
+                    ),
+                )}
             </nav>
 
             <div className="mt-auto flex flex-col gap-3">

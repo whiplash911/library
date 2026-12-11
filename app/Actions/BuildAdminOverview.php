@@ -2,18 +2,21 @@
 
 namespace App\Actions;
 
+use App\Enums\ReservationStatus;
 use App\Enums\UserRole;
 use App\Models\Author;
 use App\Models\Book;
+use App\Models\Reservation;
+use App\Models\ReservationItem;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Gather the figures and lists for the admin overview page.
  *
- * Member and book figures are real. Reservations and loans don't exist yet, so
- * those sections return PLACEHOLDER data in the final shape; replace each
- * `placeholder*()` method with a query when the models are added.
+ * Member, book and reservation figures are real. Loans don't exist yet, so
+ * that section returns PLACEHOLDER data in the final shape; replace
+ * `placeholderOverdueLoans()` with a query when loans are added.
  *
  * @phpstan-type Overview array{
  *     stats: array{
@@ -22,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
  *         reservations: array{open: int, readyForPickup: int},
  *         overdue: array{total: int, oldestDaysLate: int},
  *     },
- *     reservationsToHandle: list<array{id: int, member: string, book: string, status: string, shelf: string|null}>,
+ *     reservationsToHandle: list<array{id: int, member: string, book: string, booksCount: int, status: string, shelf: string|null}>,
  *     overdueLoans: list<array{id: int, member: string, book: string, daysLate: int}>,
  *     recentBooks: list<array{id: int, title: string, author: string, copies: int, addedAt: string|null}>,
  *     newMembers: list<array{id: int, fullName: string|null, firstName: string|null, lastName: string|null, joinedAt: string|null}>,
@@ -47,13 +50,16 @@ class BuildAdminOverview
                     'total' => Book::query()->count(),
                     'addedThisWeek' => Book::query()->where('created_at', '>=', now()->subWeek())->count(),
                 ],
-                'reservations' => ['open' => 37, 'readyForPickup' => 8],
+                'reservations' => [
+                    'open' => Reservation::query()->active()->count(),
+                    'readyForPickup' => Reservation::query()->where('status', ReservationStatus::Ready)->count(),
+                ],
                 'overdue' => [
                     'total' => 5,
                     'oldestDaysLate' => max([0, ...array_column($overdueLoans, 'daysLate')]),
                 ],
             ],
-            'reservationsToHandle' => $this->placeholderReservations(),
+            'reservationsToHandle' => $this->reservationsToHandle(),
             'overdueLoans' => $overdueLoans,
             'recentBooks' => $this->recentBooks(),
             'newMembers' => $this->newMembers(),
@@ -93,16 +99,51 @@ class BuildAdminOverview
     }
 
     /**
-     * @return list<array{id: int, member: string, book: string, status: string, shelf: string|null}>
+     * Open reservations, most urgent first: ready ones by their pick-up deadline,
+     * then pending ones oldest first. A ready reservation whose deadline is today
+     * shows as "expires-today"; a pending one as "pull-from-shelf".
+     *
+     * @return list<array{id: int, member: string, book: string, booksCount: int, status: string, shelf: string|null}>
      */
-    private function placeholderReservations(): array
+    private function reservationsToHandle(): array
     {
-        return [
-            ['id' => 1, 'member' => 'Мария Петрова', 'book' => 'The Time Machine', 'status' => 'ready', 'shelf' => 'H-12'],
-            ['id' => 2, 'member' => 'Георги Иванов', 'book' => 'Middlemarch', 'status' => 'expires-today', 'shelf' => null],
-            ['id' => 3, 'member' => 'Елена Димитрова', 'book' => 'Под игото', 'status' => 'pull-from-shelf', 'shelf' => null],
-            ['id' => 4, 'member' => 'Николай Георгиев', 'book' => 'Pride and Prejudice', 'status' => 'pull-from-shelf', 'shelf' => null],
-        ];
+        $reservations = Reservation::query()
+            ->active()
+            ->with('user')
+            ->withCount('items')
+            ->addSelect(['first_book_title' => ReservationItem::query()
+                ->select('books.title')
+                ->join('books', 'books.id', 'reservation_items.book_id')
+                ->whereColumn('reservation_items.reservation_id', 'reservations.id')
+                ->orderBy('reservation_items.id')
+                ->limit(1),
+            ])
+            ->orderByRaw('case when status = ? then 0 else 1 end', [ReservationStatus::Ready->value])
+            ->orderBy('pickup_by')
+            ->oldest()
+            ->oldest('id')
+            ->limit(5)
+            ->get();
+
+        $timezone = config()->string('library.timezone');
+        $rows = [];
+
+        foreach ($reservations as $reservation) {
+            $rows[] = [
+                'id' => $reservation->id,
+                'member' => $reservation->user->full_name ?? $reservation->user->email,
+                'book' => (string) $reservation->getAttribute('first_book_title'),
+                'booksCount' => (int) $reservation->getAttribute('items_count'),
+                'status' => match (true) {
+                    $reservation->status === ReservationStatus::Pending => 'pull-from-shelf',
+                    $reservation->pickup_by?->setTimezone($timezone)->isSameDay(now($timezone)) === true => 'expires-today',
+                    default => 'ready',
+                },
+                'shelf' => null,
+            ];
+        }
+
+        return $rows;
     }
 
     /**

@@ -5,13 +5,12 @@ namespace App\Actions;
 use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Check out the member's cart: reserve every book in it in one go and empty
- * the cart.
+ * Check out the member's cart: reserve every book in it as one reservation
+ * and empty the cart.
  *
  * All or nothing: the rules are checked again (a book may have lost its last
  * copy since it was added), and if any book fails, nothing is reserved and
@@ -19,16 +18,17 @@ use Illuminate\Validation\ValidationException;
  */
 class ReserveCartBooks
 {
-    public function __construct(private FindActiveCart $findActiveCart) {}
+    public function __construct(
+        private FindActiveCart $findActiveCart,
+        private CheckBookCanBeReserved $checkBookCanBeReserved,
+    ) {}
 
     /**
-     * @return EloquentCollection<int, Reservation>
-     *
      * @throws ValidationException
      */
-    public function handle(User $user): EloquentCollection
+    public function handle(User $user): Reservation
     {
-        return DB::transaction(function () use ($user): EloquentCollection {
+        return DB::transaction(function () use ($user): Reservation {
             // One checkout per member at a time, so a double submit can't reserve the books twice.
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
@@ -39,8 +39,10 @@ class ReserveCartBooks
                 throw ValidationException::withMessages(['cart' => __('Your cart is empty.')]);
             }
 
-            $alreadyReserved = $user->reservations()->active()->whereIn('book_id', $books->modelKeys())->pluck('book_id');
-            $limit = (int) config('library.max_active_reservations');
+            $alreadyReserved = $user->activeReservedBooks()
+                ->whereIn('reservation_items.book_id', $books->modelKeys())
+                ->pluck('reservation_items.book_id');
+            $limit = $this->checkBookCanBeReserved->limit();
             $problems = [];
 
             foreach ($books as $book) {
@@ -51,7 +53,7 @@ class ReserveCartBooks
                 }
             }
 
-            if ($user->reservations()->active()->count() + $books->count() > $limit) {
+            if ($user->activeReservedBooks()->count() + $books->count() > $limit) {
                 $problems[] = __('You can hold at most :max books at a time, including the books in your cart.', ['max' => $limit]);
             }
 
@@ -59,18 +61,11 @@ class ReserveCartBooks
                 throw ValidationException::withMessages(['cart' => $problems]);
             }
 
-            $reservations = new EloquentCollection;
-
-            foreach ($books as $book) {
-                $reservations->push($user->reservations()->create([
-                    'book_id' => $book->id,
-                    'status' => ReservationStatus::Pending,
-                ]));
-            }
-
+            $reservation = $user->reservations()->create(['status' => ReservationStatus::Pending]);
+            $reservation->books()->attach($books->modelKeys());
             $cart->delete();
 
-            return $reservations;
+            return $reservation;
         });
     }
 }

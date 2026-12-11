@@ -1,6 +1,6 @@
 # 9. Reservation cart stored in the database
 
-- **Status:** Accepted
+- **Status:** Partly superseded by [ADR 14](0014-reservations-group-books-and-staff-manage-them.md) (checkout creates one reservation holding every book; statuses)
 - **Date:** 2026-12-11
 
 ## Context
@@ -24,7 +24,7 @@ Members want to collect several books and reserve them in one go, like a shoppin
 
 **Checkout** (`POST /api/v1/cart/checkout`)
 
-- Creates one `Reservation` per book, with status `pending` (`ReservationStatus`), and deletes the cart.
+- Creates one `Reservation` holding every book, with status `pending` (`ReservationStatus`), and deletes the cart ([ADR 14](0014-reservations-group-books-and-staff-manage-them.md)).
 - All or nothing: if any book fails the rules, nothing is reserved, the cart is kept, and `errors.cart` lists every problem.
 
 **Concurrency**
@@ -45,7 +45,7 @@ Members want to collect several books and reserve them in one go, like a shoppin
 
 ## Consequences
 
-- Still to build: staff marking a reservation ready (`book_copy_id`, `pickup_by`), collected or expired. The admin overview's reservation figures stay placeholders until then.
+- Staff handling (ready, completed, cancelled) was built in [ADR 14](0014-reservations-group-books-and-staff-manage-them.md). Copies are assigned to reservations when loans are built.
 - The website needs its own routes to use the cart (see [ADR 2](0002-api-first-versioned-api.md)).
 
 ## Key code

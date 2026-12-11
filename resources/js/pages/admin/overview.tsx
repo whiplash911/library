@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { AdminCard, AdminTableHeading } from '@/components/admin/admin-card';
 import {
     AdminList,
@@ -6,12 +6,18 @@ import {
     AdminListText,
 } from '@/components/admin/admin-list';
 import { AdminStatCard } from '@/components/admin/admin-stat-card';
+import {
+    ReservationTaskPill,
+    type ReservationTask,
+} from '@/components/admin/reservation-status-pill';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { relativeDate } from '@/lib/relative-date';
-
-type ReservationStatus = 'ready' | 'expires-today' | 'pull-from-shelf';
+import {
+    index as reservationsIndex,
+    show as reservationShow,
+} from '@/routes/admin/reservations';
 
 type OverviewProps = {
     stats: {
@@ -24,7 +30,8 @@ type OverviewProps = {
         id: number;
         member: string;
         book: string;
-        status: ReservationStatus;
+        booksCount: number;
+        status: ReservationTask;
         shelf: string | null;
     }[];
     overdueLoans: {
@@ -122,75 +129,91 @@ export default function Overview({
                 <AdminCard
                     title={t('Reservations to handle')}
                     action={
-                        <button
-                            type="button"
-                            onClick={comingSoon}
-                            className={linkButtonClassName}
+                        <Link
+                            href={reservationsIndex()}
+                            className={cn(linkButtonClassName, 'no-underline')}
                         >
                             {t('All reservations')}
-                        </button>
+                        </Link>
                     }
                     className="flex-[2_1_520px]"
                 >
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm">
-                            <thead>
-                                <tr>
-                                    <AdminTableHeading className="w-[26%]">
-                                        {t('Member')}
-                                    </AdminTableHeading>
-                                    <AdminTableHeading className="w-[34%]">
-                                        {t('Book')}
-                                    </AdminTableHeading>
-                                    <AdminTableHeading className="w-[22%]">
-                                        {t('Status')}
-                                    </AdminTableHeading>
-                                    <AdminTableHeading className="w-[18%] text-right">
-                                        {t('Action')}
-                                    </AdminTableHeading>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {reservationsToHandle.map((reservation) => (
-                                    <tr
-                                        key={reservation.id}
-                                        className="[&:last-child>*]:border-b-0"
-                                    >
-                                        <th
-                                            scope="row"
-                                            className="border-b border-admin-border px-5 py-3 font-medium"
-                                        >
-                                            {reservation.member}
-                                        </th>
-                                        <td className="border-b border-admin-border px-5 py-3">
-                                            {reservation.book}
-                                        </td>
-                                        <td className="border-b border-admin-border px-5 py-3">
-                                            <ReservationPill
-                                                status={reservation.status}
-                                                shelf={reservation.shelf}
-                                            />
-                                        </td>
-                                        <td className="border-b border-admin-border px-5 py-3 text-right">
-                                            <button
-                                                type="button"
-                                                onClick={comingSoon}
-                                                className={cn(
-                                                    linkButtonClassName,
-                                                    'font-semibold whitespace-normal',
-                                                )}
-                                            >
-                                                {reservation.status ===
-                                                'pull-from-shelf'
-                                                    ? t('Mark ready')
-                                                    : t('Hand over')}
-                                            </button>
-                                        </td>
+                    {reservationsToHandle.length === 0 ? (
+                        <p className="m-0 px-5 py-6 text-admin-text-muted">
+                            {t('No reservations waiting.')}
+                        </p>
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm">
+                                <thead>
+                                    <tr>
+                                        <AdminTableHeading className="w-[26%]">
+                                            {t('Member')}
+                                        </AdminTableHeading>
+                                        <AdminTableHeading className="w-[34%]">
+                                            {t('Book')}
+                                        </AdminTableHeading>
+                                        <AdminTableHeading className="w-[22%]">
+                                            {t('Status')}
+                                        </AdminTableHeading>
+                                        <AdminTableHeading className="w-[18%] text-right">
+                                            {t('Action')}
+                                        </AdminTableHeading>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    {reservationsToHandle.map((reservation) => (
+                                        <tr
+                                            key={reservation.id}
+                                            className="[&:last-child>*]:border-b-0"
+                                        >
+                                            <th
+                                                scope="row"
+                                                className="border-b border-admin-border px-5 py-3 font-medium"
+                                            >
+                                                {reservation.member}
+                                            </th>
+                                            <td className="border-b border-admin-border px-5 py-3">
+                                                {reservation.booksCount > 1
+                                                    ? t(
+                                                          ':title + :count more',
+                                                          {
+                                                              title: reservation.book,
+                                                              count:
+                                                                  reservation.booksCount -
+                                                                  1,
+                                                          },
+                                                      )
+                                                    : reservation.book}
+                                            </td>
+                                            <td className="border-b border-admin-border px-5 py-3">
+                                                <ReservationTaskPill
+                                                    task={reservation.status}
+                                                    shelf={reservation.shelf}
+                                                />
+                                            </td>
+                                            <td className="border-b border-admin-border px-5 py-3 text-right">
+                                                <Link
+                                                    href={reservationShow(
+                                                        reservation.id,
+                                                    )}
+                                                    className={cn(
+                                                        linkButtonClassName,
+                                                        'font-semibold whitespace-normal no-underline',
+                                                    )}
+                                                >
+                                                    {reservation.status ===
+                                                    'pull-from-shelf'
+                                                        ? t('Mark ready')
+                                                        : t('Hand over')}
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </AdminCard>
 
                 <AdminCard
@@ -339,43 +362,5 @@ export default function Overview({
                 </AdminCard>
             </div>
         </main>
-    );
-}
-
-function ReservationPill({
-    status,
-    shelf,
-}: {
-    status: ReservationStatus;
-    shelf: string | null;
-}) {
-    const { t } = useTranslation();
-    const pills: Record<
-        ReservationStatus,
-        { label: string; className: string }
-    > = {
-        ready: {
-            label: shelf ? t('Ready · shelf :shelf', { shelf }) : t('Ready'),
-            className: 'bg-admin-primary-soft text-admin-primary-hover',
-        },
-        'expires-today': {
-            label: t('Hold expires today'),
-            className: 'bg-admin-warning-soft text-admin-warning',
-        },
-        'pull-from-shelf': {
-            label: t('Pull from shelf'),
-            className: 'bg-admin-neutral-soft text-admin-neutral-text',
-        },
-    };
-
-    return (
-        <span
-            className={cn(
-                'inline-block rounded-full px-[9px] py-[3px] text-xs font-semibold whitespace-nowrap',
-                pills[status].className,
-            )}
-        >
-            {pills[status].label}
-        </span>
     );
 }

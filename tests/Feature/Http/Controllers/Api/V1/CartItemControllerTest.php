@@ -88,7 +88,7 @@ class CartItemControllerTest extends TestCase
     {
         $member = User::factory()->member()->create();
         $book = $this->lendableBook();
-        Reservation::factory()->for($member)->for($book)->ready()->create();
+        Reservation::factory()->for($member)->ready()->withBooks($book)->create();
         Sanctum::actingAs($member);
 
         $this->postJson(route('api.v1.cart.items.store'), ['book_id' => $book->id])
@@ -102,8 +102,8 @@ class CartItemControllerTest extends TestCase
     {
         config(['library.max_active_reservations' => 3]);
         $member = User::factory()->member()->create();
-        Reservation::factory()->for($member)->count(2)->create();
-        Reservation::factory()->for($member)->collected()->create();
+        Reservation::factory()->for($member)->withBooks(2)->create();
+        Reservation::factory()->for($member)->completed()->withBooks(1)->create();
         $cart = Cart::factory()->for($member)->create();
         $cart->books()->attach($this->lendableBook());
         Sanctum::actingAs($member);

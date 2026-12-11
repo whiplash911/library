@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ReservationFactory extends Factory
 {
     /**
-     * Define the model's default state: a reservation waiting for staff.
+     * Define the model's default state: a reservation waiting for staff, with no books yet.
+     * Use `withBooks()` to add some.
      *
      * @return array<string, mixed>
      */
@@ -22,13 +23,28 @@ class ReservationFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'book_id' => Book::factory(),
             'status' => ReservationStatus::Pending,
         ];
     }
 
     /**
-     * A copy is waiting at the front desk.
+     * Reserve the given books, or that many new ones.
+     *
+     * @param  int|iterable<Book>|Book  $books
+     */
+    public function withBooks(int|iterable|Book $books = 1): static
+    {
+        return $this->afterCreating(function (Reservation $reservation) use ($books): void {
+            $reservation->books()->attach(match (true) {
+                is_int($books) => Book::factory()->count($books)->create(),
+                $books instanceof Book => [$books->id],
+                default => collect($books)->map(fn (Book $book): int => $book->id)->all(),
+            });
+        });
+    }
+
+    /**
+     * The books are waiting at the front desk.
      */
     public function ready(): static
     {
@@ -39,13 +55,13 @@ class ReservationFactory extends Factory
         ]);
     }
 
-    public function collected(): static
+    public function completed(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'status' => ReservationStatus::Collected,
+            'status' => ReservationStatus::Completed,
             'ready_at' => now()->subDays(2),
             'pickup_by' => now()->addDay(),
-            'collected_at' => now(),
+            'completed_at' => now(),
         ]);
     }
 

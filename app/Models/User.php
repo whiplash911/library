@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ReservationStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -79,6 +81,28 @@ class User extends Authenticatable
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class);
+    }
+
+    /**
+     * The books in the member's reservations. Chain `->whereIn('reservations.status', …)`
+     * or use `activeReservedBooks()` for the ones that still hold a place.
+     *
+     * @return HasManyThrough<ReservationItem, Reservation, $this>
+     */
+    public function reservationItems(): HasManyThrough
+    {
+        return $this->hasManyThrough(ReservationItem::class, Reservation::class);
+    }
+
+    /**
+     * Books in the member's pending or ready reservations: they count towards
+     * `library.max_active_reservations`.
+     *
+     * @return HasManyThrough<ReservationItem, Reservation, $this>
+     */
+    public function activeReservedBooks(): HasManyThrough
+    {
+        return $this->reservationItems()->whereIn('reservations.status', ReservationStatus::active());
     }
 
     /**

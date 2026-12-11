@@ -29,8 +29,8 @@ class UserResource extends JsonResource
             /** @var list<string> */
             'roles' => $this->getRoleNames()->values()->all(),
             'is_registered' => $this->isRegistered(),
-            'registered_at' => $this->registered_at,
-            'created_at' => $this->created_at,
+            'registered_at' => $this->registered_at?->toIso8601String(),
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }

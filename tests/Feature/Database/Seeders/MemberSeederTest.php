@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Database\Seeders\MemberSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -17,7 +18,7 @@ class MemberSeederTest extends TestCase
         $seeder->count = 300;
         $seeder->run();
 
-        $this->assertSame(300, User::role('member')->count());
+        $this->assertSame(300, User::role(UserRole::Member)->count());
         $this->assertGreaterThan(0, User::query()->pending()->count());
         $this->assertGreaterThan(0, User::query()->revoked()->count());
         $this->assertGreaterThan(200, User::query()->active()->count());

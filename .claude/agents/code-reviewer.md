@@ -33,12 +33,13 @@ You review changes to the e-library app (Laravel 13, Inertia v3, React 19, PHPUn
 - **Translations:** every user-facing string goes through `__()` or `t()` with an English key, and has a Bulgarian entry in `lang/bg.json` (or `lang/bg/*.php` for validation; field names in `validation.attributes`). Grep to confirm each new key exists.
 - **API docs:** controller methods have PHPDoc summaries and typed returns; non-200 success codes have `@status`.
 - **UI:** uses the theme tokens (no hex values) and existing layouts and components; Wayfinder helpers instead of hard-coded URLs; never edits `resources/js/{actions,routes,wayfinder}`.
-- **Tests:**
-    - every changed decision has a test;
+- **Tests** (project policy in `docs/adr/0013-tests-after-acceptance-no-localisation-tests.md`; it overrides the testing skill's "assert the user-visible message" rule):
+    - an accepted feature's changed decisions have tests (a feature the user hasn't accepted yet may have none: not a finding);
     - names state the result and the status code;
-    - write tests assert the database;
-    - failure paths assert that nothing changed;
-    - Bulgarian messages are asserted.
+    - write tests assert the database, and failure paths assert that nothing changed;
+    - validation tests assert the failing **field**, never the message text;
+    - flag any test that asserts translated wording, sends `Accept-Language`, or checks `translations.*`, except the single localisation test in `LocaleControllerTest`;
+    - "same error" security checks compare against `__('auth.failed')`.
 - **Docs:** CLAUDE.md or an ADR is updated when a rule or decision changed.
 
 ## Run (in PowerShell, from the project root; `php` doesn't work in Bash)

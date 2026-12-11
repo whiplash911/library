@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -14,7 +15,7 @@ class ReservationPolicy
      */
     public function create(User $user): bool
     {
-        return $user->canLogIn() && $user->hasRole('member');
+        return $user->canLogIn() && $user->hasRole(UserRole::Member);
     }
 
     /**

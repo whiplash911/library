@@ -1,7 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
-import { useState } from 'react';
 import { AdminBrand } from '@/components/admin/admin-brand';
 import { LanguageSwitcher } from '@/components/library/language-switcher';
+import { PasswordInput } from '@/components/password-input';
 import { useTranslation } from '@/hooks/use-translation';
 import { store } from '@/routes/admin/login';
 
@@ -10,7 +10,6 @@ const fieldClassName =
 
 export default function AdminLogin() {
     const { t, pageTitle } = useTranslation();
-    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
     return (
         <>
@@ -104,42 +103,12 @@ export default function AdminLogin() {
                                         >
                                             {t('Password')}
                                         </label>
-                                        <div className="relative">
-                                            <input
-                                                id="admin-password"
-                                                name="password"
-                                                type={
-                                                    isPasswordVisible
-                                                        ? 'text'
-                                                        : 'password'
-                                                }
-                                                autoComplete="current-password"
-                                                required
-                                                aria-invalid={Boolean(
-                                                    errors.password,
-                                                )}
-                                                className={`${fieldClassName} pr-24`}
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setIsPasswordVisible(
-                                                        (isVisible) =>
-                                                            !isVisible,
-                                                    )
-                                                }
-                                                aria-label={
-                                                    isPasswordVisible
-                                                        ? t('Hide password')
-                                                        : t('Show password')
-                                                }
-                                                className="absolute top-px right-0.5 h-11 cursor-pointer rounded-lg border-0 bg-transparent px-3 text-sm font-semibold text-admin-primary hover:text-admin-primary-hover"
-                                            >
-                                                {isPasswordVisible
-                                                    ? t('Hide')
-                                                    : t('Show')}
-                                            </button>
-                                        </div>
+                                        <PasswordInput
+                                            id="admin-password"
+                                            invalid={Boolean(errors.password)}
+                                            inputClassName={fieldClassName}
+                                            toggleClassName="absolute top-px right-0.5 h-11 cursor-pointer rounded-lg border-0 bg-transparent px-3 text-sm font-semibold text-admin-primary hover:text-admin-primary-hover"
+                                        />
                                     </div>
 
                                     <button

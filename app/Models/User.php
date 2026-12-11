@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -116,6 +117,16 @@ class User extends Authenticatable
                 ? trim("{$this->first_name} {$this->last_name}")
                 : null,
         );
+    }
+
+    /**
+     * Emails are stored trimmed and in lowercase, so logins match however they're typed.
+     *
+     * @return Attribute<never, string>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value): string => Str::lower(trim($value)));
     }
 
     /**

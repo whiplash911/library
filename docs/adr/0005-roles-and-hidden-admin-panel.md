@@ -12,7 +12,7 @@ Members and library staff use the same application. Staff need an admin panel. M
 **Roles**
 
 - Roles come from `spatie/laravel-permission` (`config/permission.php`).
-- `RoleSeeder` creates `admin` and `member` on the `web` guard. New roles are added there.
+- The roles are the cases of `App\Enums\UserRole` (`admin`, `member`, guard `web`); `RoleSeeder` creates one per case. New roles are added to the enum.
 
 **Authorization**
 
@@ -35,4 +35,4 @@ Members and library staff use the same application. Staff need an admin panel. M
 
 ## Key code
 
-`database/seeders/RoleSeeder.php`, `app/Policies/*`, `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Http/Controllers/Admin/*`, `routes/web.php`
+`app/Enums/UserRole.php`, `database/seeders/RoleSeeder.php`, `app/Policies/*`, `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Http/Controllers/Admin/*`, `routes/web.php`

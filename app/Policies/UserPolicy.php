@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\User;
 
 class UserPolicy
@@ -11,7 +12,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(UserRole::Admin);
     }
 
     /**
@@ -19,6 +20,6 @@ class UserPolicy
      */
     public function resendInvitation(User $user, User $invitee): bool
     {
-        return $user->hasRole('admin');
+        return $user->hasRole(UserRole::Admin);
     }
 }

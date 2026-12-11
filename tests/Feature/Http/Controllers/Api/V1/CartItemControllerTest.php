@@ -71,16 +71,15 @@ class CartItemControllerTest extends TestCase
             ->assertJsonPath('data.items.0.book.id', $book->id);
     }
 
-    public function test_rejects_a_book_without_copies_to_lend_with_422_in_bulgarian(): void
+    public function test_rejects_a_book_without_copies_to_lend_with_422(): void
     {
         $book = Book::factory()->create();
         BookCopy::factory()->for($book)->status(CopyStatus::Lost)->create();
         Sanctum::actingAs(User::factory()->member()->create());
 
-        $this->withHeader('Accept-Language', 'bg')
-            ->postJson(route('api.v1.cart.items.store'), ['book_id' => $book->id])
+        $this->postJson(route('api.v1.cart.items.store'), ['book_id' => $book->id])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['book_id' => 'Тази книга не може да бъде запазена: библиотеката няма екземпляри за заемане.']);
+            ->assertJsonValidationErrors('book_id');
 
         $this->assertDatabaseEmpty('carts');
     }
@@ -94,7 +93,7 @@ class CartItemControllerTest extends TestCase
 
         $this->postJson(route('api.v1.cart.items.store'), ['book_id' => $book->id])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['book_id' => 'You have already reserved this book.']);
+            ->assertJsonValidationErrors('book_id');
 
         $this->assertDatabaseEmpty('carts');
     }
@@ -111,29 +110,27 @@ class CartItemControllerTest extends TestCase
 
         $this->postJson(route('api.v1.cart.items.store'), ['book_id' => $this->lendableBook()->id])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['book_id' => 'You can hold at most 3 books at a time, including the books in your cart.']);
+            ->assertJsonValidationErrors('book_id');
 
         $this->assertSame(1, $cart->books()->count());
     }
 
-    public function test_rejects_a_missing_book_with_422_in_bulgarian(): void
+    public function test_rejects_a_missing_book_with_422(): void
     {
         Sanctum::actingAs(User::factory()->member()->create());
 
-        $this->withHeader('Accept-Language', 'bg')
-            ->postJson(route('api.v1.cart.items.store'))
+        $this->postJson(route('api.v1.cart.items.store'))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['book_id' => 'Полето книга е задължително.']);
+            ->assertJsonValidationErrors('book_id');
     }
 
     public function test_rejects_an_unknown_book_with_422(): void
     {
         Sanctum::actingAs(User::factory()->member()->create());
 
-        $this->withHeader('Accept-Language', 'bg')
-            ->postJson(route('api.v1.cart.items.store'), ['book_id' => 999])
+        $this->postJson(route('api.v1.cart.items.store'), ['book_id' => 999])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['book_id' => 'Избраната стойност за книга е невалидна.']);
+            ->assertJsonValidationErrors('book_id');
     }
 
     public function test_removing_a_book_keeps_the_others_and_extends_the_cart(): void

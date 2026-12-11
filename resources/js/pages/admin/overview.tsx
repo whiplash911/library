@@ -1,5 +1,11 @@
 import { Head } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { AdminCard, AdminTableHeading } from '@/components/admin/admin-card';
+import {
+    AdminList,
+    AdminListItem,
+    AdminListText,
+} from '@/components/admin/admin-list';
+import { AdminStatCard } from '@/components/admin/admin-stat-card';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
@@ -79,7 +85,7 @@ export default function Overview({
             </div>
 
             <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
-                <StatCard
+                <AdminStatCard
                     label={t('Active members')}
                     value={formatNumber(stats.members.total)}
                     note={t('+:count this week', {
@@ -87,14 +93,14 @@ export default function Overview({
                     })}
                     noteClassName="font-medium text-admin-success"
                 />
-                <StatCard
+                <AdminStatCard
                     label={t('Books in catalogue')}
                     value={formatNumber(stats.books.total)}
                     note={t(':count added this week', {
                         count: stats.books.addedThisWeek,
                     })}
                 />
-                <StatCard
+                <AdminStatCard
                     label={t('Open reservations')}
                     value={formatNumber(stats.reservations.open)}
                     note={t(':count ready for pick-up', {
@@ -102,7 +108,7 @@ export default function Overview({
                     })}
                     noteClassName="font-medium text-admin-primary"
                 />
-                <StatCard
+                <AdminStatCard
                     label={t('Overdue loans')}
                     value={formatNumber(stats.overdue.total)}
                     note={t('oldest :count days late', {
@@ -113,7 +119,7 @@ export default function Overview({
             </div>
 
             <div className="flex flex-wrap items-start gap-6">
-                <Card
+                <AdminCard
                     title={t('Reservations to handle')}
                     action={
                         <button
@@ -130,18 +136,18 @@ export default function Overview({
                         <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left text-sm">
                             <thead>
                                 <tr>
-                                    <TableHeading className="w-[26%]">
+                                    <AdminTableHeading className="w-[26%]">
                                         {t('Member')}
-                                    </TableHeading>
-                                    <TableHeading className="w-[34%]">
+                                    </AdminTableHeading>
+                                    <AdminTableHeading className="w-[34%]">
                                         {t('Book')}
-                                    </TableHeading>
-                                    <TableHeading className="w-[22%]">
+                                    </AdminTableHeading>
+                                    <AdminTableHeading className="w-[22%]">
                                         {t('Status')}
-                                    </TableHeading>
-                                    <TableHeading className="w-[18%] text-right">
+                                    </AdminTableHeading>
+                                    <AdminTableHeading className="w-[18%] text-right">
                                         {t('Action')}
-                                    </TableHeading>
+                                    </AdminTableHeading>
                                 </tr>
                             </thead>
                             <tbody>
@@ -185,9 +191,9 @@ export default function Overview({
                             </tbody>
                         </table>
                     </div>
-                </Card>
+                </AdminCard>
 
-                <Card
+                <AdminCard
                     title={t('Overdue')}
                     action={
                         <button
@@ -202,10 +208,10 @@ export default function Overview({
                     }
                     className="flex-[1_1_300px]"
                 >
-                    <List>
+                    <AdminList>
                         {overdueLoans.map((loan) => (
-                            <ListItem key={loan.id}>
-                                <ListText
+                            <AdminListItem key={loan.id}>
+                                <AdminListText
                                     primary={loan.member}
                                     meta={loan.book}
                                 />
@@ -216,9 +222,9 @@ export default function Overview({
                                               count: loan.daysLate,
                                           })}
                                 </span>
-                            </ListItem>
+                            </AdminListItem>
                         ))}
-                    </List>
+                    </AdminList>
                     <div className="border-t border-admin-border px-5 py-3.5">
                         <button
                             type="button"
@@ -228,11 +234,11 @@ export default function Overview({
                             {t('Send reminders to all')}
                         </button>
                     </div>
-                </Card>
+                </AdminCard>
             </div>
 
             <div className="flex flex-wrap items-start gap-6">
-                <Card
+                <AdminCard
                     title={t('Recently added books')}
                     action={
                         <button
@@ -245,9 +251,9 @@ export default function Overview({
                     }
                     className="flex-[1_1_380px]"
                 >
-                    <List>
+                    <AdminList>
                         {recentBooks.map((book) => (
-                            <ListItem key={book.id}>
+                            <AdminListItem key={book.id}>
                                 <span
                                     aria-hidden="true"
                                     className="h-[42px] w-[30px] shrink-0 rounded-[3px]"
@@ -258,7 +264,7 @@ export default function Overview({
                                             ],
                                     }}
                                 />
-                                <ListText
+                                <AdminListText
                                     primary={book.title}
                                     meta={`${book.author} · ${
                                         book.copies === 1
@@ -272,12 +278,12 @@ export default function Overview({
                                     {book.addedAt &&
                                         relativeDate(book.addedAt, locale)}
                                 </span>
-                            </ListItem>
+                            </AdminListItem>
                         ))}
-                    </List>
-                </Card>
+                    </AdminList>
+                </AdminCard>
 
-                <Card
+                <AdminCard
                     title={t('New members')}
                     action={
                         <button
@@ -295,16 +301,16 @@ export default function Overview({
                             {t('No members have completed registration yet.')}
                         </p>
                     ) : (
-                        <List>
+                        <AdminList>
                             {newMembers.map((member) => (
-                                <ListItem key={member.id}>
+                                <AdminListItem key={member.id}>
                                     <span
                                         aria-hidden="true"
                                         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-admin-primary-soft text-[13px] font-bold text-admin-primary-hover"
                                     >
                                         {`${member.firstName?.charAt(0) ?? ''}${member.lastName?.charAt(0) ?? ''}`.toUpperCase()}
                                     </span>
-                                    <ListText
+                                    <AdminListText
                                         primary={member.fullName ?? ''}
                                         meta={
                                             member.joinedAt
@@ -326,108 +332,13 @@ export default function Overview({
                                     >
                                         {t('View')}
                                     </button>
-                                </ListItem>
+                                </AdminListItem>
                             ))}
-                        </List>
+                        </AdminList>
                     )}
-                </Card>
+                </AdminCard>
             </div>
         </main>
-    );
-}
-
-function StatCard({
-    label,
-    value,
-    note,
-    noteClassName,
-    isAlert = false,
-}: {
-    label: string;
-    value: string;
-    note: string;
-    noteClassName?: string;
-    isAlert?: boolean;
-}) {
-    return (
-        <div
-            className={cn(
-                'flex flex-col gap-1.5 rounded-[10px] border bg-admin-surface p-[18px]',
-                isAlert ? 'border-admin-danger-border' : 'border-admin-border',
-            )}
-        >
-            <span
-                className={cn(
-                    'text-[13px] font-medium',
-                    isAlert ? 'text-admin-danger' : 'text-admin-text-muted',
-                )}
-            >
-                {label}
-            </span>
-            <span
-                className={cn(
-                    'text-[30px] leading-[1.1] font-semibold',
-                    isAlert && 'text-admin-danger',
-                )}
-            >
-                {value}
-            </span>
-            <span
-                className={cn(
-                    'text-[13px] text-admin-text-muted',
-                    noteClassName,
-                )}
-            >
-                {note}
-            </span>
-        </div>
-    );
-}
-
-function Card({
-    title,
-    action,
-    className,
-    children,
-}: {
-    title: string;
-    action: ReactNode;
-    className?: string;
-    children: ReactNode;
-}) {
-    return (
-        <section
-            className={cn(
-                'min-w-0 overflow-hidden rounded-[10px] border border-admin-border bg-admin-surface',
-                className,
-            )}
-        >
-            <div className="flex items-center justify-between gap-3 border-b border-admin-border px-5 py-4">
-                <h2 className="m-0 text-[17px] font-semibold">{title}</h2>
-                {action}
-            </div>
-            {children}
-        </section>
-    );
-}
-
-function TableHeading({
-    className,
-    children,
-}: {
-    className?: string;
-    children: ReactNode;
-}) {
-    return (
-        <th
-            scope="col"
-            className={cn(
-                'border-b border-admin-border bg-admin-surface-sunken px-5 py-3 text-xs font-semibold tracking-[0.04em] text-admin-text-muted uppercase',
-                className,
-            )}
-        >
-            {children}
-        </th>
     );
 }
 
@@ -466,26 +377,5 @@ function ReservationPill({
         >
             {pills[status].label}
         </span>
-    );
-}
-
-function List({ children }: { children: ReactNode }) {
-    return <ul className="m-0 list-none p-0">{children}</ul>;
-}
-
-function ListItem({ children }: { children: ReactNode }) {
-    return (
-        <li className="flex items-center gap-3.5 border-b border-admin-border px-5 py-3 last:border-b-0">
-            {children}
-        </li>
-    );
-}
-
-function ListText({ primary, meta }: { primary: string; meta: string }) {
-    return (
-        <div className="flex min-w-0 grow flex-col gap-0.5">
-            <span>{primary}</span>
-            <span className="text-[13px] text-admin-text-muted">{meta}</span>
-        </div>
     );
 }

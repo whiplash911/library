@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminLoginRequest;
 use App\Models\User;
@@ -25,7 +26,7 @@ class AuthenticatedSessionController extends Controller
     {
         $user = $request->user();
 
-        if ($user instanceof User && $user->hasRole('admin')) {
+        if ($user instanceof User && $user->hasRole(UserRole::Admin)) {
             return redirect()->route('admin.home');
         }
 
@@ -46,7 +47,7 @@ class AuthenticatedSessionController extends Controller
 
         if ($admin === null
             || ! Hash::check($request->string('password')->value(), (string) $admin->password)
-            || ! $admin->hasRole('admin')) {
+            || ! $admin->hasRole(UserRole::Admin)) {
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),
             ]);

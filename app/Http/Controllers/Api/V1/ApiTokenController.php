@@ -29,7 +29,7 @@ class ApiTokenController extends Controller
         $token = $issueApiToken->handle(
             $request->string('email')->value(),
             $request->string('password')->value(),
-            $request->enum('client', ApiClient::class) ?? ApiClient::Spa,
+            ApiClient::from($request->string('client')->value()),
         );
 
         return response()->json(['token' => $token], 201);

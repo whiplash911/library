@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class EnsureUserIsAdmin
             return redirect()->guest(route('admin.login'));
         }
 
-        abort_unless($user->canLogIn() && $user->hasRole('admin'), 404);
+        abort_unless($user->canLogIn() && $user->hasRole(UserRole::Admin), 404);
 
         return $next($request);
     }

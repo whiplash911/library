@@ -2,30 +2,22 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\NormalizesEmail;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class RegisterUserRequest extends FormRequest
 {
+    use NormalizesEmail;
+
     /**
      * Only admins may register library users.
      */
     public function authorize(): bool
     {
         return $this->user()?->can('create', User::class) ?? false;
-    }
-
-    /**
-     * Emails are stored and matched in lowercase.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (is_string($this->input('email'))) {
-            $this->merge(['email' => Str::lower(trim($this->input('email')))]);
-        }
     }
 
     /**

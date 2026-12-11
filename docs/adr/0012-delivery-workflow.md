@@ -13,7 +13,7 @@ Every task goes through these steps:
 
 1. **Plan.** Anything bigger than a small fix starts in plan mode. Read CLAUDE.md, the relevant ADRs and the matching skills in `.junie/skills/` first. The user approves the plan before any code changes. The plan says whether a new ADR is needed.
 2. **Branch.** Create `feature/…`, `fix/…` or `chore/…` from an up-to-date `main`. Never commit to `main` directly.
-3. **Build.** Follow the skills, CLAUDE.md and the ADRs. Write tests as in [ADR 11](0011-testing-approach.md).
+3. **Build.** Follow the skills, CLAUDE.md and the ADRs. Show the result to the user; once they accept it, write its tests as in [ADR 13](0013-tests-after-acceptance-no-localisation-tests.md).
 4. **Verify.**
     - Run `composer ci:check`.
     - Run API flows end to end with the `api-e2e-tester` agent.

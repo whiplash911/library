@@ -1,6 +1,6 @@
 # 11. Testing approach
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR 13](0013-tests-after-acceptance-no-localisation-tests.md)
 - **Date:** 2026-12-11
 
 ## Context

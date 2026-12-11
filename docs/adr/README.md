@@ -19,3 +19,4 @@ Why the e-library is built the way it is. Read the relevant record before changi
 | [13](0013-tests-after-acceptance-no-localisation-tests.md)    | Tests after acceptance, no localisation tests                                           | Accepted                |
 | [14](0014-reservations-group-books-and-staff-manage-them.md)  | Reservations group books; staff manage them                                             | Accepted                |
 | [15](0015-registration-survives-a-failed-invitation-email.md) | Registration survives a failed invitation email                                         | Accepted                |
+| [16](0016-mailpit-catches-local-mail.md)                      | Mailpit catches local mail                                                              | Accepted                |

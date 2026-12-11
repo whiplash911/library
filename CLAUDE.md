@@ -45,7 +45,7 @@ Follow @AGENTS.md. Act as a senior engineer on the project.
 - `composer run ci:check` runs everything CI runs.
 - `npm run build` builds the frontend. `composer run setup` sets up a fresh checkout.
 - `php artisan migrate:fresh --seed` rebuilds the local database. Locally it adds `admin@e-library.test`, about 1,000 members and about 10,000 books; every password is `password`.
-- Local mail goes to Herd's mail catcher (`mail` tool).
+- Local mail goes to Mailpit at http://localhost:8025 (`composer run dev` starts it; see the README).
 
 ## Gotchas
 

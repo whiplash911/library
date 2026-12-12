@@ -32,12 +32,12 @@ Staff need to list, add and change books in the admin panel, following the books
 - **Authors** are searched on the server: `SearchAuthors`, through `admin.authors.index` and `useHttp`, because there are too many to send with the page. **Genres** are all sent with the page.
 - Staff can add a new author or genre by typing its name. A genre's slug comes from `Str::slug`.
 - **Covers** are uploaded to the `public` disk under `covers/`. `cover_image` stores `storage/covers/…`, so it stays a path under `public/` and `Book::coverUrl` works unchanged. A replaced or removed upload is deleted. `composer run setup` runs `storage:link`.
-- **Copies** (`books.copies.store`, `books.copies.lost`): the edit page lists every copy (`ListBookCopies`: free first, then on loan, then lost; newest first within each), with its status and date added. Staff add one free copy at a time (`AddBookCopy`) and mark a free or on-loan copy lost (`MarkCopyLost`), each saved straight away. Copies are never deleted, so they stay for the records. Until loans exist, an on-loan copy shows a placeholder borrower and a "View loan" link to `#`; `BookCopyResource` returns `borrower` and `loan_url` as null.
+- **Copies** (`books.copies.store`, `books.copies.lost`): the edit page lists every copy (`ListBookCopies`: free first, then on loan, then lost; newest first within each), with its status and date added. Staff add one free copy at a time (`AddBookCopy`) and mark a free or on-loan copy lost (`MarkCopyLost`), each saved straight away. Copies are never deleted, so they stay for the records. An on-loan copy links to its member and loan ([ADR 18](0018-loans.md)).
 - **API** (ADR 2): `GET` and `POST /api/v1/admin/books`, `GET` and `PUT /api/v1/admin/books/{book}`, `GET` and `POST /api/v1/admin/books/{book}/copies`, `PUT /api/v1/admin/books/{book}/copies/{copy}/lost`, and `GET /api/v1/admin/authors` use the same Actions, request and `BookPolicy`. To upload a cover on update, send multipart `POST` with `_method=PUT`.
 
 ## Consequences
 
-- Copies can only be added or marked lost. Returns, setting `circulating`, and the borrower and loan link come with loans.
+- Copies can only be added or marked lost here. Lending and returns are loans ([ADR 18](0018-loans.md)).
 - Genres staff add don't appear in the public catalogue's genre filter, which is still hard-coded in `ListCatalogueBooks::GENRES`. Both are in [docs/tech-debt.md](../tech-debt.md).
 - Uploaded covers aren't re-encoded; the `image` and `mimes` rules limit them to JPG, PNG and WebP.
 

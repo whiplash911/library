@@ -84,6 +84,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The member's loans.
+     *
+     * @return HasMany<Loan, $this>
+     */
+    public function loans(): HasMany
+    {
+        return $this->hasMany(Loan::class);
+    }
+
+    /**
      * The books in the member's reservations. Chain `->whereIn('reservations.status', …)`
      * or use `activeReservedBooks()` for the ones that still hold a place.
      *
@@ -152,6 +162,26 @@ class User extends Authenticatable
     protected function email(): Attribute
     {
         return Attribute::set(fn (string $value): string => Str::lower(trim($value)));
+    }
+
+    /**
+     * Users whose name, email or card number contains every word of the search.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $search): void
+    {
+        $words = preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        foreach ($words as $word) {
+            $like = '%'.addcslashes($word, '\\%_').'%';
+            $query->where(fn (Builder $matches) => $matches
+                ->whereLike('first_name', $like)
+                ->orWhereLike('last_name', $like)
+                ->orWhereLike('email', $like)
+                ->orWhereLike('card_number', $like));
+        }
     }
 
     /**

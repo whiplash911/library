@@ -14,6 +14,7 @@ import {
 import { ReservationStatusPill } from '@/components/admin/reservation-status-pill';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { show as showLoan } from '@/routes/admin/loans';
 import { index, show } from '@/routes/admin/reservations';
 import { destroy, store } from '@/routes/admin/reservations/books';
 import { update } from '@/routes/admin/reservations/status';
@@ -95,6 +96,14 @@ export default function Reservation({
                             reservation.member.email,
                     })}
                 </p>
+                {reservation.loan_id && (
+                    <Link
+                        href={showLoan(reservation.loan_id)}
+                        className={adminButtonClassNames.link}
+                    >
+                        {t('Lent as loan #:id →', { id: reservation.loan_id })}
+                    </Link>
+                )}
             </div>
 
             <div className="flex flex-wrap items-start gap-6">

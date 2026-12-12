@@ -46,4 +46,16 @@ return [
 
     'pickup_days' => (int) env('LIBRARY_PICKUP_DAYS', 3),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Loans
+    |--------------------------------------------------------------------------
+    |
+    | How many open loans (with a book still out) a member may have at once.
+    | Each loan holds up to five books (Loan::MAX_BOOKS).
+    |
+    */
+
+    'max_loans' => (int) env('LIBRARY_MAX_LOANS', 5),
+
 ];

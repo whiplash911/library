@@ -18,7 +18,7 @@ class ReservationStatusController extends Controller
     public function __invoke(UpdateReservationStatusRequest $request, Reservation $reservation, ChangeReservationStatus $changeReservationStatus): RedirectResponse
     {
         $status = ReservationStatus::from($request->string('status')->value());
-        $changeReservationStatus->handle($reservation, $status);
+        $changeReservationStatus->handle($reservation, $status, $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => match ($status) {
             ReservationStatus::Ready => __('The reservation is ready for pick-up.'),

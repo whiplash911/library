@@ -14,14 +14,21 @@ use App\Http\Controllers\Admin\ReservationStatusController;
 use App\Http\Controllers\Admin\ReturnedLoanItemController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserInvitationController;
+use App\Http\Controllers\CancelledReservationController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('home');
 
 Route::put('locale', [LocaleController::class, 'update'])->name('locale.update');
+
+Route::middleware('auth')->group(function () {
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile');
+    Route::delete('profile/reservations/{reservation}', CancelledReservationController::class)->name('profile.reservations.cancel');
+});
 
 Route::prefix('administration')->name('admin.')->group(function () {
     Route::get('login', [AdminSessionController::class, 'create'])->name('login');

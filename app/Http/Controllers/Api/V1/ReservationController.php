@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Actions\CancelReservation;
+use App\Actions\CancelMemberReservation;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ReservationResource;
 use App\Models\Reservation;
@@ -37,15 +37,15 @@ class ReservationController extends Controller
     /**
      * Cancel a reservation.
      *
-     * Only the member's own reservations that are pending or ready for pick-up
-     * can be cancelled. The reservation is kept in the history with the status
+     * Only the member's own pending reservations can be cancelled. Once the
+     * books are ready for pick-up, only the library can cancel it (422). The reservation is kept in the history with the status
      * `cancelled`. Another member's reservation returns 404.
      */
-    public function destroy(Reservation $reservation, CancelReservation $cancelReservation): ReservationResource
+    public function destroy(Reservation $reservation, CancelMemberReservation $cancelMemberReservation): ReservationResource
     {
         Gate::authorize('cancel', $reservation);
 
-        $cancelReservation->handle($reservation);
+        $cancelMemberReservation->handle($reservation);
         $reservation->load(['books' => fn ($books) => $books->withCatalogueDetails()]);
 
         return ReservationResource::make($reservation);

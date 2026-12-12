@@ -37,7 +37,7 @@ class ReservationControllerTest extends TestCase
     {
         $this->freezeSecond();
         $member = User::factory()->member()->create();
-        $reservation = Reservation::factory()->for($member)->ready()->create();
+        $reservation = Reservation::factory()->for($member)->create();
         Sanctum::actingAs($member);
 
         $this->deleteJson(route('api.v1.reservations.destroy', $reservation))

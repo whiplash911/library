@@ -9,6 +9,8 @@ declare module '@inertiajs/core' {
             registered?: { id: number; name: string | null; email: string };
             /** The registration email for the user on this page couldn't be sent. */
             invitation_failed?: boolean;
+            /** A book was just added to the catalogue. */
+            book_added?: { id: number; title: string };
         };
         sharedPageProps: {
             name: string;

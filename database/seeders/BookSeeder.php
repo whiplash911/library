@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\BookFormat;
 use App\Enums\CopyStatus;
 use App\Models\Author;
 use App\Models\Book;
@@ -18,8 +17,8 @@ use Illuminate\Support\Facades\DB;
  * Dummy catalogue for local development: about 10,000 catalogue records.
  *
  * Real Bulgarian and foreign works (in Bulgarian translation or in English)
- * come first; best sellers among them get several copies and extra large-print
- * and audiobook editions. The rest are generated titles by generated authors
+ * come first; best sellers among them get more copies and a second edition.
+ * The rest are generated titles by generated authors
  * so the catalogue is big enough to page, search and filter. Covers are dummy
  * images from `public/images/covers`.
  *
@@ -219,9 +218,6 @@ class BookSeeder extends Seeder
 
     private const array ENGLISH_PUBLISHERS = ['Penguin Classics', 'Vintage', 'HarperCollins', 'Bloomsbury', 'Faber & Faber', 'Oxford University Press', 'Macmillan', 'Picador'];
 
-    /** First letter of the shelf mark for each genre, e.g. "H-12" for history. */
-    private const array SHELF_LETTERS = ['fiction' => 'F', 'bulgarian-authors' => 'B', 'history' => 'H', 'science' => 'S', 'children' => 'C', 'poetry' => 'P'];
-
     /**
      * Building blocks for generated titles, per language and genre.
      *
@@ -343,7 +339,7 @@ class BookSeeder extends Seeder
     }
 
     /**
-     * Add a real work: one or more editions, with more copies and formats for best sellers.
+     * Add a real work: one or more editions, with more copies for best sellers.
      *
      * @param  Work  $work
      */
@@ -356,27 +352,19 @@ class BookSeeder extends Seeder
         $editionYear = fn (): int => fake()->numberBetween(max($firstPublished, 1990), (int) now()->year);
 
         if ($isBestSeller) {
-            $this->addBook($title, [$author], $language, BookFormat::Print, $genres, $editionYear(), fake()->numberBetween(5, 10));
+            $this->addBook($title, [$author], $language, $genres, $editionYear(), fake()->numberBetween(5, 10));
 
             if (fake()->boolean(50)) {
-                $this->addBook($title, [$author], $language, BookFormat::Print, $genres, $editionYear(), fake()->numberBetween(2, 4));
-            }
-
-            if (fake()->boolean(60)) {
-                $this->addBook($title, [$author], $language, BookFormat::LargePrint, $genres, $editionYear(), fake()->numberBetween(1, 2));
-            }
-
-            if (fake()->boolean(70)) {
-                $this->addBook($title, [$author], $language, BookFormat::Audiobook, $genres, $editionYear(), fake()->numberBetween(1, 2));
+                $this->addBook($title, [$author], $language, $genres, $editionYear(), fake()->numberBetween(2, 4));
             }
 
             return;
         }
 
-        $this->addBook($title, [$author], $language, BookFormat::Print, $genres, $editionYear(), fake()->numberBetween(1, 3));
+        $this->addBook($title, [$author], $language, $genres, $editionYear(), fake()->numberBetween(1, 3));
 
         if (fake()->boolean(20)) {
-            $this->addBook($title, [$author], $language, BookFormat::Print, $genres, $editionYear(), 1);
+            $this->addBook($title, [$author], $language, $genres, $editionYear(), 1);
         }
     }
 
@@ -400,11 +388,10 @@ class BookSeeder extends Seeder
             ? [$genre, 'bulgarian-authors']
             : [$genre];
 
-        $format = BookFormat::from($this->weightedPick(['print' => 90, 'large-print' => 6, 'audiobook' => 4]));
         $year = fake()->numberBetween(fake()->boolean(70) ? 2000 : 1960, (int) now()->year);
         $copies = (int) $this->weightedPick(['1' => 72, '2' => 20, '3' => 6, '4' => 1, '5' => 1]);
 
-        $this->addBook($title, array_values(array_unique($authors)), $language, $format, $genres, $year, $copies);
+        $this->addBook($title, array_values(array_unique($authors)), $language, $genres, $year, $copies);
     }
 
     /**
@@ -413,25 +400,19 @@ class BookSeeder extends Seeder
      * @param  list<string>  $authors
      * @param  list<string>  $genres
      */
-    private function addBook(string $title, array $authors, string $language, BookFormat $format, array $genres, int $year, int $copies): void
+    private function addBook(string $title, array $authors, string $language, array $genres, int $year, int $copies): void
     {
         $bookId = $this->nextBookId++;
         $addedAt = $this->addedAt($year);
-        $pages = fake()->numberBetween(64, 720);
 
         $this->books[] = [
             'id' => $bookId,
             'title' => $title,
-            'isbn' => $format === BookFormat::Audiobook || ($year < 1975 && fake()->boolean(40)) ? null : fake()->unique()->isbn13(),
+            'isbn' => $year < 1975 && fake()->boolean(40) ? null : fake()->unique()->isbn13(),
             'language' => $language,
-            'format' => $format->value,
             'publisher' => fake()->randomElement($language === 'bg' ? self::BULGARIAN_PUBLISHERS : self::ENGLISH_PUBLISHERS),
             'published_year' => $year,
-            'pages' => match ($format) {
-                BookFormat::Audiobook => null,
-                BookFormat::LargePrint => (int) round($pages * 1.4),
-                BookFormat::Print => $pages,
-            },
+            'pages' => fake()->numberBetween(64, 720),
             'description' => null,
             'cover_image' => BookFactory::dummyCover(fake()->numberBetween(1, BookFactory::COVER_COUNT)),
             'created_at' => $addedAt,
@@ -446,21 +427,16 @@ class BookSeeder extends Seeder
             $this->bookGenre[] = ['book_id' => $bookId, 'genre_id' => $this->genreIds[$genre]];
         }
 
-        $shelfMark = self::SHELF_LETTERS[$genres[0]].'-'.fake()->numerify('##');
-
         for ($copy = 0; $copy < $copies; $copy++) {
             $copyId = $this->nextCopyId++;
 
             $this->copies[] = [
                 'id' => $copyId,
                 'book_id' => $bookId,
-                'barcode' => sprintf('TL%010d', $copyId),
-                'shelf_mark' => $shelfMark,
                 'status' => $this->weightedPick([
-                    CopyStatus::Circulating->value => 94,
-                    CopyStatus::InRepair->value => 3,
-                    CopyStatus::Lost->value => 2,
-                    CopyStatus::Withdrawn->value => 1,
+                    CopyStatus::Free->value => 85,
+                    CopyStatus::Circulating->value => 12,
+                    CopyStatus::Lost->value => 3,
                 ]),
                 'acquired_on' => $addedAt->toDateString(),
                 'created_at' => $addedAt,

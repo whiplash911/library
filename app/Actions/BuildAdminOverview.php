@@ -159,7 +159,7 @@ class BuildAdminOverview
     }
 
     /**
-     * The latest catalogue records, with their circulating copies.
+     * The latest catalogue records, with the copies the library holds (lost ones not counted).
      *
      * @return list<array{id: int, title: string, author: string, copies: int, addedAt: string|null}>
      */
@@ -168,7 +168,7 @@ class BuildAdminOverview
         $recentBooks = [];
         $books = Book::query()
             ->with('authors:id,name')
-            ->withCount(['circulatingCopies as copies'])
+            ->withCount(['countedCopies as copies'])
             ->latest()
             ->latest('id')
             ->limit(3)

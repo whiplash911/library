@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class BookCopyFactory extends Factory
 {
     /**
-     * Define the model's default state: a copy in circulation.
+     * Define the model's default state: a free copy, on the shelf.
      *
      * @return array<string, mixed>
      */
@@ -21,9 +21,7 @@ class BookCopyFactory extends Factory
     {
         return [
             'book_id' => Book::factory(),
-            'barcode' => fake()->unique()->numerify('TL##########'),
-            'shelf_mark' => fake()->bothify('?-##'),
-            'status' => CopyStatus::Circulating,
+            'status' => CopyStatus::Free,
             'acquired_on' => fake()->dateTimeBetween('-10 years'),
         ];
     }

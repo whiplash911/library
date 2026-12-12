@@ -13,3 +13,15 @@ Known shortcuts to pay back, most urgent first. Remove an item once it's done.
 **Problem:** The invitation email links to `/register/complete` (`app.registration_url`), but only the API (`POST /api/v1/registration/complete`) exists. On the website the link is a 404.
 
 **To do:** Build the public "Complete registration" page on the API action `CompleteRegistration`.
+
+## 3. Copies can't be managed after a book is added
+
+**Problem:** Adding a book creates its free copies, but there's no way to add or remove copies later, or to mark one lost ([ADR 17](adr/0017-staff-manage-the-catalogue-books-have-no-format.md)). Copies only become `circulating` once loans exist.
+
+**To do:** Design and build a copies page for a book (add, remove, mark lost), and set `circulating` from loans.
+
+## 4. The catalogue's genre filter is hard-coded
+
+**Problem:** The public catalogue's genre chips come from `ListCatalogueBooks::GENRES`, so genres staff add from the book form don't appear there, and their names have no Bulgarian translation.
+
+**To do:** Read the genre filter from the `genres` table, and decide how staff name genres in both languages.

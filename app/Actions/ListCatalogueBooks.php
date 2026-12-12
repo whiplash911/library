@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * List catalogue books for the given filters, newest first by default, a page at a time.
  *
- * @phpstan-type CatalogueFilters array{q: string, genre: string|null, format: string|null, language: string|null, added: string|null, available: bool, sort: string}
+ * @phpstan-type CatalogueFilters array{q: string, genre: string|null, language: string|null, added: string|null, available: bool, sort: string}
  */
 class ListCatalogueBooks
 {
@@ -24,15 +24,10 @@ class ListCatalogueBooks
         'poetry' => 'Poetry',
     ];
 
-    public const array FORMATS = [
-        'print' => 'Print',
-        'large-print' => 'Large print',
-        'audiobook' => 'Audiobook',
-    ];
-
     public const array LANGUAGES = [
         'bg' => 'Bulgarian',
         'en' => 'English',
+        'other' => 'Other',
     ];
 
     public const array ADDED = [
@@ -51,8 +46,7 @@ class ListCatalogueBooks
 
     /**
      * Each book comes with its authors, genres and `copies_available`: the
-     * copies in circulation. Loans don't exist yet, so that count doesn't
-     * subtract copies that are out on loan.
+     * free copies, on the shelf and ready to lend.
      *
      * @param  CatalogueFilters  $filters
      * @return LengthAwarePaginator<int, Book>
@@ -67,10 +61,9 @@ class ListCatalogueBooks
                 ->whereLike('title', "%{$this->escapeLike($search)}%")
                 ->orWhereHas('authors', fn (Builder $authors) => $authors->whereLike('name', "%{$this->escapeLike($search)}%"))))
             ->when($filters['genre'], fn (Builder $books, string $genre) => $books->whereHas('genres', fn (Builder $genres) => $genres->where('slug', $genre)))
-            ->when($filters['format'], fn (Builder $books, string $format) => $books->where('format', $format))
             ->when($filters['language'], fn (Builder $books, string $language) => $books->where('language', $language))
             ->when($filters['added'], fn (Builder $books, string $added) => $books->where('created_at', '>=', $added === 'week' ? now()->subWeek() : now()->subMonth()))
-            ->when($filters['available'], fn (Builder $books) => $books->whereHas('circulatingCopies'));
+            ->when($filters['available'], fn (Builder $books) => $books->whereHas('availableCopies'));
 
         match ($filters['sort']) {
             'title' => $books->orderBy('title'),

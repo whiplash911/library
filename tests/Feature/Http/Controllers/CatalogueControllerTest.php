@@ -40,7 +40,6 @@ class CatalogueControllerTest extends TestCase
                     'title' => 'Middlemarch',
                     'author' => 'George Eliot',
                     'genre' => 'fiction',
-                    'format' => 'print',
                     'language' => 'en',
                     'cover_url' => asset((string) $newest->cover_image),
                     'added_at' => $newest->created_at?->toIso8601String(),
@@ -51,7 +50,6 @@ class CatalogueControllerTest extends TestCase
                 ->where('filters', [
                     'q' => '',
                     'genre' => null,
-                    'format' => null,
                     'language' => null,
                     'added' => null,
                     'available' => false,
@@ -108,7 +106,7 @@ class CatalogueControllerTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('total', 0));
     }
 
-    public function test_on_the_shelf_filter_hides_books_without_circulating_copies(): void
+    public function test_on_the_shelf_filter_hides_books_without_free_copies(): void
     {
         $this->book('Под игото', 'Иван Вазов', copies: 1);
         $lost = $this->book('Middlemarch', 'George Eliot', copies: 0);
@@ -121,20 +119,16 @@ class CatalogueControllerTest extends TestCase
                 ->where('books.data.0.copies_available', 1));
     }
 
-    public function test_filters_by_format_language_and_date_added(): void
+    public function test_filters_by_language_and_date_added(): void
     {
         $this->book('Под игото', 'Иван Вазов', addedDaysAgo: 40);
         $this->book('Middlemarch', 'George Eliot', addedDaysAgo: 2, language: 'en');
-        Book::factory()->audiobook()->create(['title' => 'Бай Ганьо']);
 
         $this->get(route('home', ['language' => 'en']))
             ->assertInertia(fn (AssertableInertia $page) => $page->has('books.data', 1)->where('books.data.0.title', 'Middlemarch'));
 
-        $this->get(route('home', ['format' => 'audiobook']))
-            ->assertInertia(fn (AssertableInertia $page) => $page->has('books.data', 1)->where('books.data.0.title', 'Бай Ганьо'));
-
         $this->get(route('home', ['added' => 'month']))
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('total', 2));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('total', 1));
     }
 
     public function test_sorts_by_title_and_by_first_author(): void
@@ -164,11 +158,11 @@ class CatalogueControllerTest extends TestCase
     {
         $this->book('Под игото', 'Иван Вазов');
 
-        $this->get(route('home', ['genre' => 'cookbooks', 'sort' => 'random', 'format' => 'scroll']))
+        $this->get(route('home', ['genre' => 'cookbooks', 'sort' => 'random', 'language' => 'klingon']))
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('filters.genre', null)
-                ->where('filters.format', null)
+                ->where('filters.language', null)
                 ->where('filters.sort', 'newest')
                 ->has('books.data', 1));
     }

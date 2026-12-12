@@ -4,7 +4,6 @@ export type CatalogueBook = {
     author: string;
     /** First genre slug. */
     genre: string | null;
-    format: string;
     language: string;
     cover_url: string | null;
     added_at: string | null;
@@ -14,7 +13,6 @@ export type CatalogueBook = {
 export type CatalogueFilters = {
     q: string;
     genre: string | null;
-    format: string | null;
     language: string | null;
     added: string | null;
     available: boolean;
@@ -28,7 +26,6 @@ export type FilterOption = {
 
 export type CatalogueOptions = {
     genres: FilterOption[];
-    formats: FilterOption[];
     languages: FilterOption[];
     added: FilterOption[];
     sorts: FilterOption[];

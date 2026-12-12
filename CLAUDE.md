@@ -1,6 +1,6 @@
 # e-library
 
-A Bulgarian local library's catalogue, reservations and member accounts. Laravel 13, Inertia v3 and React 19 with TypeScript, Tailwind v4 and shadcn. The API (`/api/v1`) serves this website and a mobile app. Built so far: accounts, roles, catalogue, admin overview, the reservation cart (API only), admin reservation management, and admin users (list, register, resend invitations). Known shortcuts are in [docs/tech-debt.md](docs/tech-debt.md). Loans are not built yet.
+A Bulgarian local library's catalogue, reservations and member accounts. Laravel 13, Inertia v3 and React 19 with TypeScript, Tailwind v4 and shadcn. The API (`/api/v1`) serves this website and a mobile app. Built so far: accounts, roles, catalogue, admin overview, the reservation cart (API only), admin reservation management, admin users (list, register, resend invitations), and admin books (list, add, edit). Known shortcuts are in [docs/tech-debt.md](docs/tech-debt.md). Loans are not built yet.
 
 Follow @AGENTS.md. Act as a senior engineer on the project.
 

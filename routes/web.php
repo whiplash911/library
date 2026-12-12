@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthenticatedSessionController as AdminSessionController;
+use App\Http\Controllers\Admin\AuthorController;
+use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ReservationBookController;
 use App\Http\Controllers\Admin\ReservationController;
@@ -34,6 +36,13 @@ Route::prefix('administration')->name('admin.')->group(function () {
         Route::post('users', [UserController::class, 'store'])->name('users.store');
         Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
         Route::post('users/{user}/invitation', [UserInvitationController::class, 'store'])->name('users.invitation.store');
+
+        Route::get('books', [BookController::class, 'index'])->name('books.index');
+        Route::get('books/create', [BookController::class, 'create'])->name('books.create');
+        Route::post('books', [BookController::class, 'store'])->name('books.store');
+        Route::get('books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
+        Route::put('books/{book}', [BookController::class, 'update'])->name('books.update');
+        Route::get('authors', [AuthorController::class, 'index'])->name('authors.index');
 
         Route::post('logout', [AdminSessionController::class, 'destroy'])->name('logout');
     });

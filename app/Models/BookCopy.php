@@ -11,16 +11,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A physical item the library lends, identified by its barcode.
+ * A physical item the library lends.
  *
  * @property int $id
  * @property int $book_id
- * @property string $barcode
- * @property string|null $shelf_mark
  * @property CopyStatus $status
  * @property CarbonImmutable|null $acquired_on
  */
-#[Fillable(['barcode', 'shelf_mark', 'status', 'acquired_on'])]
+#[Fillable(['status', 'acquired_on'])]
 class BookCopy extends Model
 {
     /** @use HasFactory<BookCopyFactory> */

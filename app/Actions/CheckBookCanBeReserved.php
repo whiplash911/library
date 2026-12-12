@@ -30,7 +30,7 @@ class CheckBookCanBeReserved
      */
     public function handle(User $user, Book $book, int $alsoHolding = 0): ?string
     {
-        if (! $book->circulatingCopies()->exists()) {
+        if (! $book->availableCopies()->exists()) {
             return self::NoCopies;
         }
 

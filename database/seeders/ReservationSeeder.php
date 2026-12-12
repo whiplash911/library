@@ -47,7 +47,7 @@ class ReservationSeeder extends Seeder
             ->active()
             ->whereHas('roles', fn (Builder $roles) => $roles->where('name', UserRole::Member))
             ->pluck('registered_at', 'id');
-        $this->bookIds = Book::query()->whereHas('circulatingCopies')->pluck('id')->map(intval(...))->all();
+        $this->bookIds = Book::query()->whereHas('availableCopies')->pluck('id')->map(intval(...))->all();
 
         if ($members->count() < 40 || count($this->bookIds) < 10) {
             throw new RuntimeException('Seed members and books first: run `php artisan migrate:fresh --seed`.');

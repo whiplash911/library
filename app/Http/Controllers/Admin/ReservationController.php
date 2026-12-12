@@ -46,7 +46,7 @@ class ReservationController extends Controller
     {
         Gate::authorize('manage', Reservation::class);
 
-        $reservation->load(['user', 'books' => fn ($books) => $books->withCatalogueDetails()]);
+        $reservation->load(['user', 'loan:id,reservation_id', 'books' => fn ($books) => $books->withCatalogueDetails()]);
         $bookSearch = $request->string('book')->trim()->limit(100, '')->value();
 
         return Inertia::render('admin/reservations/show', [
@@ -59,6 +59,7 @@ class ReservationController extends Controller
                 'completed_at' => $reservation->completed_at?->toIso8601String(),
                 'cancelled_at' => $reservation->cancelled_at?->toIso8601String(),
                 'can_change_books' => $reservation->status->isActive(),
+                'loan_id' => $reservation->loan?->id,
                 'member' => [
                     'id' => $reservation->user->id,
                     'full_name' => $reservation->user->full_name,

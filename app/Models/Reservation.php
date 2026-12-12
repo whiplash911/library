@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A member's request to pick up one or more books at the front desk.
@@ -81,6 +82,16 @@ class Reservation extends Model
         return $this->belongsToMany(Book::class, 'reservation_items')
             ->withTimestamps()
             ->orderBy('reservation_items.id');
+    }
+
+    /**
+     * The loan made when the reservation was completed.
+     *
+     * @return HasOne<Loan, $this>
+     */
+    public function loan(): HasOne
+    {
+        return $this->hasOne(Loan::class);
     }
 
     /**

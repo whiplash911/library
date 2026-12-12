@@ -8,6 +8,8 @@ export type ComboboxOption = {
     name: string;
     /** What staff see; defaults to the name. */
     label?: string;
+    /** A second, smaller line under the label. */
+    description?: string;
 };
 
 type AdminComboboxProps = {
@@ -29,7 +31,12 @@ type AdminComboboxProps = {
     removeLabel: (label: string) => string;
     countText: (shown: number, query: string) => string;
     noMatchText: (query: string) => string;
-    createText: (query: string) => string;
+    /** Offers to add what staff typed as a new item; leave off to only pick from the options. */
+    createText?: (query: string) => string;
+    /** Pick one item: choosing another replaces it. */
+    single?: boolean;
+    /** The most items that can be chosen. */
+    maxItems?: number;
     hint: string;
     error?: string;
     loading?: boolean;
@@ -55,6 +62,8 @@ export function AdminCombobox({
     countText,
     noMatchText,
     createText,
+    single = false,
+    maxItems,
     hint,
     error,
     loading = false,
@@ -85,7 +94,14 @@ export function AdminCombobox({
                 option.name.toLocaleLowerCase() === needle ||
                 (option.label ?? '').toLocaleLowerCase() === needle,
         ) || value.some((item) => labelOf(item).toLocaleLowerCase() === needle);
-    const canCreate = trimmed !== '' && !alreadyExists && !loading;
+    const isFull =
+        !single && maxItems !== undefined && value.length >= maxItems;
+    const canCreate =
+        createText !== undefined &&
+        trimmed !== '' &&
+        !alreadyExists &&
+        !loading &&
+        !isFull;
 
     const changeQuery = (next: string) => {
         setQuery(next);
@@ -95,11 +111,16 @@ export function AdminCombobox({
     };
 
     const toggle = (option: ComboboxOption) => {
-        onChange(
-            isChosen(option)
-                ? value.filter((item) => item.id !== option.id)
-                : [...value, { id: option.id, name: option.name }],
-        );
+        const picked = { id: option.id, name: option.name };
+
+        if (isChosen(option)) {
+            onChange(value.filter((item) => item.id !== option.id));
+        } else if (single) {
+            onChange([picked]);
+        } else if (!isFull) {
+            onChange([...value, picked]);
+        }
+
         changeQuery('');
         inputRef.current?.focus();
     };
@@ -255,7 +276,7 @@ export function AdminCombobox({
                     <div
                         id={listId}
                         role="listbox"
-                        aria-multiselectable="true"
+                        aria-multiselectable={!single}
                         aria-label={label}
                         className="absolute top-[calc(100%+4px)] right-0 left-0 z-20 max-h-[264px] overflow-y-auto rounded-lg border border-admin-field-border bg-admin-surface p-1.5 shadow-[0_12px_32px_rgba(15,27,45,0.16)]"
                     >
@@ -307,7 +328,16 @@ export function AdminCombobox({
                                             <path d="M5 12.5l4.5 4.5L19 7.5" />
                                         </svg>
                                     </span>
-                                    <span>{option.label ?? option.name}</span>
+                                    <span className="flex min-w-0 flex-col py-1.5">
+                                        <span>
+                                            {option.label ?? option.name}
+                                        </span>
+                                        {option.description && (
+                                            <span className="text-[13px] font-normal text-admin-text-muted">
+                                                {option.description}
+                                            </span>
+                                        )}
+                                    </span>
                                 </div>
                             );
                         })}
@@ -336,7 +366,7 @@ export function AdminCombobox({
                                     <path d="M12 5v14" />
                                     <path d="M5 12h14" />
                                 </svg>
-                                {createText(trimmed)}
+                                {createText?.(trimmed)}
                             </button>
                         )}
                     </div>

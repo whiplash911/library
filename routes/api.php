@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\V1\Admin\AuthorController;
 use App\Http\Controllers\Api\V1\Admin\BookController;
 use App\Http\Controllers\Api\V1\Admin\BookCopyController;
+use App\Http\Controllers\Api\V1\Admin\LoanController;
 use App\Http\Controllers\Api\V1\Admin\LostBookCopyController;
+use App\Http\Controllers\Api\V1\Admin\ReturnedLoanItemController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Admin\UserInvitationController;
 use App\Http\Controllers\Api\V1\ApiTokenController;
@@ -37,6 +39,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('users', [UserController::class, 'store'])->name('users.store');
             Route::post('users/{user}/invitation', [UserInvitationController::class, 'store'])->name('users.invitation.store');
+
+            Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
+            Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
+            Route::get('loans/{loan}', [LoanController::class, 'show'])->name('loans.show');
+            Route::put('loans/{loan}/items/{item}/return', ReturnedLoanItemController::class)->scopeBindings()->name('loans.items.return');
 
             Route::get('books', [BookController::class, 'index'])->name('books.index');
             Route::post('books', [BookController::class, 'store'])->name('books.store');

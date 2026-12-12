@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { home as adminHome, logout } from '@/routes/admin';
+import { index as loansIndex } from '@/routes/admin/loans';
 import { index as reservationsIndex } from '@/routes/admin/reservations';
 import { index as booksIndex } from '@/routes/admin/books';
 import { index as usersIndex } from '@/routes/admin/users';
@@ -49,6 +50,14 @@ export function AdminSidebar() {
             page: {
                 href: booksIndex(),
                 isCurrent: isCurrentOrParentUrl(booksIndex()),
+            },
+        },
+        {
+            label: t('Loans'),
+            icon: <LoansIcon />,
+            page: {
+                href: loansIndex(),
+                isCurrent: isCurrentOrParentUrl(loansIndex()),
             },
         },
         {
@@ -189,6 +198,15 @@ function BooksIcon() {
         <MenuIcon>
             <path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
             <path d="M4 19.5A2 2 0 0 0 6 21.5h13" />
+        </MenuIcon>
+    );
+}
+
+function LoansIcon() {
+    return (
+        <MenuIcon>
+            <path d="M3 7h13l-3-3" />
+            <path d="M21 17H8l3 3" />
         </MenuIcon>
     );
 }

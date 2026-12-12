@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { adminButtonClassNames } from '@/components/admin/admin-button-styles';
@@ -9,13 +9,9 @@ import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { lost, store } from '@/routes/admin/books/copies';
+import { show as showLoan } from '@/routes/admin/loans';
+import { show as showUser } from '@/routes/admin/users';
 import type { AdminBookCopy } from '@/types';
-
-/**
- * TODO(loans): stands in for the borrower of a copy on loan until loans are
- * built; then `copy.borrower` and `copy.loan_url` carry the real ones.
- */
-const PLACEHOLDER_BORROWER = 'Иван Петров';
 
 /**
  * A book's copies on its edit page: every copy with its status, and actions
@@ -40,6 +36,13 @@ export function BookCopies({
     const loaned = count('circulating');
     const lostCount = count('lost');
     const total = free + loaned;
+
+    // A `Y-m-d` day, shown as a calendar date whatever the browser's timezone.
+    const formatDay = (value: string) =>
+        new Intl.DateTimeFormat(locale, {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+        }).format(new Date(`${value}T00:00:00Z`));
 
     const formatDate = (value: string | null) =>
         value
@@ -163,8 +166,6 @@ export function BookCopies({
                         </thead>
                         <tbody>
                             {copies.map((copy) => {
-                                const onLoan = copy.status === 'circulating';
-
                                 return (
                                     <tr
                                         key={copy.id}
@@ -183,24 +184,45 @@ export function BookCopies({
                                             />
                                         </td>
                                         <td className="px-5 py-3">
-                                            {onLoan
-                                                ? (copy.borrower?.name ??
-                                                  PLACEHOLDER_BORROWER)
-                                                : '—'}
+                                            {copy.borrower ? (
+                                                <Link
+                                                    href={showUser(
+                                                        copy.borrower.id,
+                                                    )}
+                                                    className={
+                                                        adminButtonClassNames.link
+                                                    }
+                                                >
+                                                    {copy.borrower.full_name ??
+                                                        t('Member #:id', {
+                                                            id: copy.borrower
+                                                                .id,
+                                                        })}
+                                                </Link>
+                                            ) : (
+                                                '—'
+                                            )}
                                         </td>
                                         <td className="px-5 py-3 whitespace-nowrap">
                                             {formatDate(copy.added_at)}
                                         </td>
                                         <td className="px-5 py-3">
-                                            {onLoan ? (
-                                                <a
-                                                    href={copy.loan_url ?? '#'}
+                                            {copy.loan ? (
+                                                <Link
+                                                    href={showLoan(
+                                                        copy.loan.id,
+                                                    )}
                                                     className={
                                                         adminButtonClassNames.link
                                                     }
                                                 >
-                                                    {t('View loan →')}
-                                                </a>
+                                                    {t('Loan #:id, due :date', {
+                                                        id: copy.loan.id,
+                                                        date: formatDay(
+                                                            copy.loan.due_on,
+                                                        ),
+                                                    })}
+                                                </Link>
                                             ) : (
                                                 '—'
                                             )}

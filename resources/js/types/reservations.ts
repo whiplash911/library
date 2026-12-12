@@ -40,6 +40,8 @@ export type AdminReservationDetail = {
     cancelled_at: string | null;
     /** Books can be added or removed while the reservation is pending or ready. */
     can_change_books: boolean;
+    /** The loan made when the reservation was completed. */
+    loan_id: number | null;
     member: {
         id: number;
         full_name: string | null;

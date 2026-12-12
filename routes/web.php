@@ -4,11 +4,14 @@ use App\Http\Controllers\Admin\AuthenticatedSessionController as AdminSessionCon
 use App\Http\Controllers\Admin\AuthorController;
 use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\BookCopyController;
+use App\Http\Controllers\Admin\LoanController;
+use App\Http\Controllers\Admin\LoanLookupController;
 use App\Http\Controllers\Admin\LostBookCopyController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ReservationBookController;
 use App\Http\Controllers\Admin\ReservationController;
 use App\Http\Controllers\Admin\ReservationStatusController;
+use App\Http\Controllers\Admin\ReturnedLoanItemController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserInvitationController;
 use App\Http\Controllers\CatalogueController;
@@ -26,6 +29,14 @@ Route::prefix('administration')->name('admin.')->group(function () {
 
     Route::middleware(EnsureUserIsAdmin::class)->group(function () {
         Route::get('/', OverviewController::class)->name('home');
+
+        Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
+        Route::get('loans/create', [LoanController::class, 'create'])->name('loans.create');
+        Route::get('loans/members', [LoanLookupController::class, 'members'])->name('loans.members');
+        Route::get('loans/books', [LoanLookupController::class, 'books'])->name('loans.books');
+        Route::post('loans', [LoanController::class, 'store'])->name('loans.store');
+        Route::get('loans/{loan}', [LoanController::class, 'show'])->name('loans.show');
+        Route::put('loans/{loan}/items/{item}/return', ReturnedLoanItemController::class)->scopeBindings()->name('loans.items.return');
 
         Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
         Route::get('reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');

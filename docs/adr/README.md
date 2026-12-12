@@ -21,3 +21,4 @@ Why the e-library is built the way it is. Read the relevant record before changi
 | [15](0015-registration-survives-a-failed-invitation-email.md) | Registration survives a failed invitation email                                         | Accepted                |
 | [16](0016-mailpit-catches-local-mail.md)                      | Mailpit catches local mail                                                              | Accepted                |
 | [17](0017-staff-manage-the-catalogue-books-have-no-format.md) | Staff manage the catalogue; books have no format                                        | Accepted                |
+| [18](0018-loans.md)                                           | Loans                                                                                   | Accepted                |

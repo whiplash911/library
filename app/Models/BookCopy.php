@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A physical item the library lends.
@@ -45,5 +46,15 @@ class BookCopy extends Model
     public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class);
+    }
+
+    /**
+     * The loan item the copy is out on, if it is on loan.
+     *
+     * @return HasOne<LoanItem, $this>
+     */
+    public function currentLoanItem(): HasOne
+    {
+        return $this->hasOne(LoanItem::class)->whereNull('returned_at')->whereNull('lost_at')->latestOfMany();
     }
 }

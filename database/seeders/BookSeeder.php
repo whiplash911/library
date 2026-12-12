@@ -434,9 +434,9 @@ class BookSeeder extends Seeder
                 'id' => $copyId,
                 'book_id' => $bookId,
                 'status' => $this->weightedPick([
-                    CopyStatus::Free->value => 85,
-                    CopyStatus::Circulating->value => 12,
-                    CopyStatus::Lost->value => 3,
+                    // Copies go out on loan in `LoanSeeder`.
+                    CopyStatus::Free->value => 96,
+                    CopyStatus::Lost->value => 4,
                 ]),
                 'acquired_on' => $addedAt->toDateString(),
                 'created_at' => $addedAt,

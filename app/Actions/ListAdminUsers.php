@@ -26,7 +26,7 @@ class ListAdminUsers
      */
     public function handle(array $filters): LengthAwarePaginator
     {
-        return $this->search($filters['search'])
+        return User::query()->matching($filters['search'])
             ->with('roles')
             ->when($filters['status'], fn (Builder $users, string $status) => UserStatus::from($status)->scope($users))
             ->orderByRaw('coalesce(registered_at, created_at) desc')
@@ -42,7 +42,7 @@ class ListAdminUsers
      */
     public function counts(string $search): array
     {
-        $counts = $this->search($search)
+        $counts = User::query()->matching($search)
             ->toBase()
             ->selectRaw('count(*) as all_users')
             ->selectRaw('sum(case when registered_at is not null and revoked_at is null then 1 else 0 end) as active')
@@ -56,26 +56,5 @@ class ListAdminUsers
             'pending' => (int) ($counts->pending ?? 0),
             'suspended' => (int) ($counts->suspended ?? 0),
         ];
-    }
-
-    /**
-     * Users whose first name, last name or email contains every word of the search,
-     * so "Мария Петрова" finds her.
-     *
-     * @return Builder<User>
-     */
-    private function search(string $search): Builder
-    {
-        $words = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        return User::query()->when($words !== [], function (Builder $users) use ($words): void {
-            foreach ($words as $word) {
-                $like = '%'.addcslashes($word, '\\%_').'%';
-                $users->where(fn (Builder $matches) => $matches
-                    ->whereLike('first_name', $like)
-                    ->orWhereLike('last_name', $like)
-                    ->orWhereLike('email', $like));
-            }
-        });
     }
 }

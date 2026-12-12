@@ -48,8 +48,8 @@ export type AdminBookCopy = {
     id: number;
     status: CopyStatus;
     added_at: string | null;
-    /** Who has the copy on loan. Always null until loans are built. */
-    borrower: { id: number; name: string } | null;
-    /** The loan the copy is out on. Always null until loans are built. */
-    loan_url: string | null;
+    /** The member who has the copy, while it is on loan. */
+    borrower: { id: number; full_name: string | null } | null;
+    /** The loan the copy is out on, while it is on loan. */
+    loan: { id: number; due_on: string } | null;
 };

@@ -31,3 +31,9 @@ Known shortcuts to pay back, most urgent first. Remove an item once it's done.
 **Problem:** Staff set the return date when lending. A member who wants to keep a book longer needs a new loan.
 
 **To do:** Let staff extend an open loan's return date, and decide on a limit.
+
+## 6. There's no waitlist
+
+**Problem:** A book with no copy on the shelf can't be reserved; its button says "Not available" ([ADR 20](adr/0020-reservation-checkout-on-the-website.md)). Members can't ask to be told when a copy comes back.
+
+**To do:** Decide how a waitlist works (order, how long a returned copy is held, how members are told) and build it.

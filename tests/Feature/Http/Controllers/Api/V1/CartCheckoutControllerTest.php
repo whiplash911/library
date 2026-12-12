@@ -72,7 +72,7 @@ class CartCheckoutControllerTest extends TestCase
 
     public function test_rejects_with_422_when_the_limit_was_reached_since_adding(): void
     {
-        config(['library.max_active_reservations' => 2]);
+        config(['library.max_active_reservations' => 1]);
         $member = User::factory()->member()->create();
         $cart = Cart::factory()->for($member)->create();
         $cart->books()->attach([$this->lendableBook('Под игото')->id, $this->lendableBook('Тютюн')->id]);

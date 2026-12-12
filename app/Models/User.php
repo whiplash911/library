@@ -105,8 +105,8 @@ class User extends Authenticatable
     }
 
     /**
-     * Books in the member's pending or ready reservations: they count towards
-     * `library.max_active_reservations`.
+     * Books in the member's pending or ready reservations: a book can't be in
+     * two of them at once.
      *
      * @return HasManyThrough<ReservationItem, Reservation, $this>
      */

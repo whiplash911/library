@@ -40,13 +40,14 @@ class AddBookToReservation
                 ]);
             }
 
-            $problem = $this->checkBookCanBeReserved->handle($member, $book);
+            $problem = $this->checkBookCanBeReserved->handle($member, $book, $reservation->books()->count(), startsNewReservation: false);
 
             if ($problem !== null) {
                 throw ValidationException::withMessages(['book_id' => match ($problem) {
                     CheckBookCanBeReserved::NoCopies => __('This book can\'t be reserved: the library has no copies to lend.'),
                     CheckBookCanBeReserved::AlreadyReserved => __('The member has already reserved this book in another reservation.'),
-                    CheckBookCanBeReserved::OverLimit => __('The member already holds :max books, the most allowed.', ['max' => $this->checkBookCanBeReserved->limit()]),
+                    CheckBookCanBeReserved::ReservationFull => __('A reservation holds at most :max books.', ['max' => Reservation::MAX_BOOKS]),
+                    CheckBookCanBeReserved::TooManyReservations => __('The member has reached the maximum of :max open reservations.', ['max' => $this->checkBookCanBeReserved->maxOpenReservations()]),
                 }]);
             }
 

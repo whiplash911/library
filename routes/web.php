@@ -18,6 +18,8 @@ use App\Http\Controllers\CancelledReservationController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReservationCartController;
+use App\Http\Controllers\ReservationCheckoutController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +30,10 @@ Route::put('locale', [LocaleController::class, 'update'])->name('locale.update')
 Route::middleware('auth')->group(function () {
     Route::get('profile', [ProfileController::class, 'show'])->name('profile');
     Route::delete('profile/reservations/{reservation}', CancelledReservationController::class)->name('profile.reservations.cancel');
+
+    Route::post('reservation/books', [ReservationCartController::class, 'store'])->name('reservation.books.store');
+    Route::delete('reservation/books/{book}', [ReservationCartController::class, 'destroy'])->name('reservation.books.destroy');
+    Route::post('reservation', ReservationCheckoutController::class)->name('reservation.store');
 });
 
 Route::prefix('administration')->name('admin.')->group(function () {

@@ -1,6 +1,6 @@
 # 9. Reservation cart stored in the database
 
-- **Status:** Partly superseded by [ADR 14](0014-reservations-group-books-and-staff-manage-them.md) (checkout creates one reservation holding every book; statuses)
+- **Status:** Partly superseded by [ADR 14](0014-reservations-group-books-and-staff-manage-them.md) (checkout creates one reservation holding every book; statuses) and [ADR 20](0020-reservation-checkout-on-the-website.md) (limits)
 - **Date:** 2026-12-11
 
 ## Context

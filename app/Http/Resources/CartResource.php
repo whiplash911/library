@@ -2,8 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\ReservationStatus;
 use App\Models\Book;
 use App\Models\Cart;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -38,8 +40,9 @@ class CartResource extends JsonResource
     public function toArray(Request $request): array
     {
         $user = $request->user();
-        $reserved = $user instanceof User ? $user->activeReservedBooks()->count() : 0;
-        $limit = (int) config('library.max_active_reservations');
+        $openReservations = $user instanceof User
+            ? $user->reservations()->whereIn('status', ReservationStatus::active())->count()
+            : 0;
 
         return [
             /** Books in the order they were added. */
@@ -47,12 +50,14 @@ class CartResource extends JsonResource
             /** When the cart and its books are dropped, unless it changes before then. Null for an empty cart. */
             'expires_at' => $this->expires_at?->toIso8601String(),
             'limits' => [
-                /** How many books a member may hold at once: reservations plus cart. */
-                'max_books' => $limit,
-                /** Books in the member's pending and ready reservations. */
-                'reserved' => $reserved,
+                /** The most books one reservation, and so the cart, may hold. */
+                'max_books_per_reservation' => Reservation::MAX_BOOKS,
+                /** The most pending and ready reservations a member may have at once. */
+                'max_open_reservations' => (int) config('library.max_active_reservations'),
+                /** The member's pending and ready reservations. */
+                'open_reservations' => $openReservations,
                 /** How many more books fit in the cart. */
-                'remaining' => max(0, $limit - $reserved - $this->books->count()),
+                'remaining_books' => max(0, Reservation::MAX_BOOKS - $this->books->count()),
             ],
         ];
     }

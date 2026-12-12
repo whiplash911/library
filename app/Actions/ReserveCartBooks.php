@@ -42,7 +42,6 @@ class ReserveCartBooks
             $alreadyReserved = $user->activeReservedBooks()
                 ->whereIn('reservation_items.book_id', $books->modelKeys())
                 ->pluck('reservation_items.book_id');
-            $limit = $this->checkBookCanBeReserved->limit();
             $problems = [];
 
             foreach ($books as $book) {
@@ -53,8 +52,12 @@ class ReserveCartBooks
                 }
             }
 
-            if ($user->activeReservedBooks()->count() + $books->count() > $limit) {
-                $problems[] = __('You can hold at most :max books at a time, including the books in your cart.', ['max' => $limit]);
+            if ($this->checkBookCanBeReserved->openReservations($user) >= $this->checkBookCanBeReserved->maxOpenReservations()) {
+                $problems[] = __('You have reached the maximum of :max open reservations.', ['max' => $this->checkBookCanBeReserved->maxOpenReservations()]);
+            }
+
+            if ($books->count() > Reservation::MAX_BOOKS) {
+                $problems[] = __('A reservation holds at most :max books.', ['max' => Reservation::MAX_BOOKS]);
             }
 
             if ($problems !== []) {

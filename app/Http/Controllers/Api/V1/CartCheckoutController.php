@@ -18,7 +18,9 @@ class CartCheckoutController extends Controller
      *
      * Creates one pending reservation holding every book and empties the cart. All or
      * nothing: if any book can no longer be reserved, nothing is reserved, the
-     * cart is kept, and `errors.cart` lists every problem. Members only.
+     * cart is kept, and `errors.cart` lists every problem. Refused too when the
+     * member already has the most open (pending or ready) reservations allowed.
+     * Members only.
      *
      * @status 201
      */

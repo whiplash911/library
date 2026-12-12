@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Book;
 use App\Models\Cart;
+use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,13 +39,14 @@ class AddBookToCart
                 return $cart;
             }
 
-            $problem = $this->checkBookCanBeReserved->handle($user, $book, $cart?->books()->count() ?? 0);
+            $problem = $this->checkBookCanBeReserved->handle($user, $book, $cart?->books()->count() ?? 0, startsNewReservation: true);
 
             if ($problem !== null) {
                 throw ValidationException::withMessages(['book_id' => match ($problem) {
                     CheckBookCanBeReserved::NoCopies => __('This book can\'t be reserved: the library has no copies to lend.'),
                     CheckBookCanBeReserved::AlreadyReserved => __('You have already reserved this book.'),
-                    CheckBookCanBeReserved::OverLimit => __('You can hold at most :max books at a time, including the books in your cart.', ['max' => $this->checkBookCanBeReserved->limit()]),
+                    CheckBookCanBeReserved::ReservationFull => __('A reservation holds at most :max books.', ['max' => Reservation::MAX_BOOKS]),
+                    CheckBookCanBeReserved::TooManyReservations => __('You have reached the maximum of :max open reservations.', ['max' => $this->checkBookCanBeReserved->maxOpenReservations()]),
                 }]);
             }
 

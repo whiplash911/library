@@ -14,11 +14,11 @@ Known shortcuts to pay back, most urgent first. Remove an item once it's done.
 
 **To do:** Build the public "Complete registration" page on the API action `CompleteRegistration`.
 
-## 3. Copies can't be managed after a book is added
+## 3. A copy's borrower and loan link are placeholders
 
-**Problem:** Adding a book creates its free copies, but there's no way to add or remove copies later, or to mark one lost ([ADR 17](adr/0017-staff-manage-the-catalogue-books-have-no-format.md)). Copies only become `circulating` once loans exist.
+**Problem:** Loans aren't built, so an on-loan copy on the book edit page shows a made-up borrower (`PLACEHOLDER_BORROWER` in `resources/js/components/admin/book-copies.tsx`) and a "View loan" link to `#`. `BookCopyResource` returns `borrower` and `loan_url` as null. Copies can't be returned to the shelf either ([ADR 17](adr/0017-staff-manage-the-catalogue-books-have-no-format.md)).
 
-**To do:** Design and build a copies page for a book (add, remove, mark lost), and set `circulating` from loans.
+**To do:** With loans, link each on-loan copy to its loan, fill `borrower` and `loan_url`, drop the placeholder, and handle returns.
 
 ## 4. The catalogue's genre filter is hard-coded
 

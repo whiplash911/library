@@ -3,17 +3,26 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent, FormEvent, ReactNode } from 'react';
 import { adminButtonClassNames } from '@/components/admin/admin-button-styles';
 import { AdminCombobox } from '@/components/admin/admin-combobox';
+import { BookCopies } from '@/components/admin/book-copies';
 import type { ComboboxOption } from '@/components/admin/admin-combobox';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import { home as adminHome } from '@/routes/admin';
 import { index as authorsIndex } from '@/routes/admin/authors';
 import { edit, index, store, update } from '@/routes/admin/books';
-import type { AdminAuthor, AdminBook, AdminGenre, BookCredit } from '@/types';
+import type {
+    AdminAuthor,
+    AdminBook,
+    AdminBookCopy,
+    AdminGenre,
+    BookCredit,
+} from '@/types';
 
 type BookFormProps = {
     /** The book to change; null when adding one. */
     book: AdminBook | null;
+    /** The book's copies, when changing a book. */
+    copies?: AdminBookCopy[];
     genres: AdminGenre[];
     languages: { value: string; label: string }[];
 };
@@ -145,7 +154,12 @@ function formFor(book: AdminBook): BookFormData {
     };
 }
 
-export default function BookForm({ book, genres, languages }: BookFormProps) {
+export default function BookForm({
+    book,
+    copies,
+    genres,
+    languages,
+}: BookFormProps) {
     const { t, pageTitle } = useTranslation();
     const { flash } = usePage();
     const added = flash.book_added;
@@ -269,7 +283,6 @@ export default function BookForm({ book, genres, languages }: BookFormProps) {
     };
 
     const heading = isNew ? t('Add book') : book.title;
-    const copiesOnLoan = book ? book.copies_total - book.copies_available : 0;
 
     return (
         <main className="flex w-full max-w-[1200px] flex-col gap-5 px-8 pt-7 pb-12">
@@ -295,9 +308,7 @@ export default function BookForm({ book, genres, languages }: BookFormProps) {
                         ? t(
                               'Add a title to the catalogue and say how many copies the library holds.',
                           )
-                        : t(
-                              'Change the book’s details. Its copies stay as they are.',
-                          )}
+                        : t('Change the book’s details and manage its copies.')}
                 </p>
             </div>
 
@@ -739,12 +750,14 @@ export default function BookForm({ book, genres, languages }: BookFormProps) {
                         </div>
                     </Card>
 
-                    <Card
-                        title={t('Copies')}
-                        description={t('Each copy can be loaned on its own.')}
-                    >
-                        <div className="flex flex-col gap-1.5 p-5">
-                            {isNew ? (
+                    {isNew && (
+                        <Card
+                            title={t('Copies')}
+                            description={t(
+                                'Each copy can be loaned on its own.',
+                            )}
+                        >
+                            <div className="flex flex-col gap-1.5 p-5">
                                 <>
                                     <label
                                         htmlFor="book-quantity"
@@ -819,28 +832,9 @@ export default function BookForm({ book, genres, languages }: BookFormProps) {
                                         </span>
                                     )}
                                 </>
-                            ) : (
-                                <>
-                                    <p className="m-0 font-semibold">
-                                        {book.copies_total === 1
-                                            ? t('1 copy')
-                                            : t(':count copies', {
-                                                  count: book.copies_total,
-                                              })}
-                                    </p>
-                                    <p className="m-0 text-sm text-admin-text-muted">
-                                        {t(
-                                            ':free on the shelf, :loaned on loan.',
-                                            {
-                                                free: book.copies_available,
-                                                loaned: copiesOnLoan,
-                                            },
-                                        )}
-                                    </p>
-                                </>
-                            )}
-                        </div>
-                    </Card>
+                            </div>
+                        </Card>
+                    )}
                 </div>
 
                 <div className="flex flex-[1_1_100%] flex-wrap justify-end gap-3 pt-1">
@@ -866,6 +860,8 @@ export default function BookForm({ book, genres, languages }: BookFormProps) {
                     </button>
                 </div>
             </form>
+
+            {book && <BookCopies bookId={book.id} copies={copies ?? []} />}
         </main>
     );
 }

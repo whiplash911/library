@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\ListAdminBooks;
+use App\Actions\ListBookCopies;
 use App\Actions\ListCatalogueBooks;
 use App\Actions\SaveBook;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveBookRequest;
 use App\Http\Resources\AdminBookResource;
+use App\Http\Resources\BookCopyResource;
 use App\Http\Resources\GenreResource;
 use App\Models\Book;
 use App\Models\Genre;
@@ -62,9 +64,9 @@ class BookController extends Controller
     }
 
     /**
-     * A book's details in the same form, to change them. Copies stay as they are.
+     * A book's details in the same form, to change them, with its copies.
      */
-    public function edit(Request $request, Book $book): Response
+    public function edit(Request $request, Book $book, ListBookCopies $listBookCopies): Response
     {
         Gate::authorize('update', $book);
 
@@ -73,6 +75,7 @@ class BookController extends Controller
 
         return Inertia::render('admin/books/form', [
             'book' => AdminBookResource::make($book)->resolve($request),
+            'copies' => BookCopyResource::collection($listBookCopies->handle($book))->resolve($request),
             ...$this->formOptions($request),
         ]);
     }

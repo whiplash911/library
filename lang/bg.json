@@ -448,5 +448,8 @@
     "Press Reserve on a book in the catalogue to add it here.": "Натиснете „Резервирай“ на книга от каталога, за да я добавите тук.",
     "Pick the books up at the front desk once the library has set them aside.": "Вземете книгите от гишето, след като библиотеката ги отдели за вас.",
     "All copies are out": "Всички екземпляри са заети",
-    "Reserve books": "Резервирай книгите"
+    "Reserve books": "Резервирай книгите",
+    "Close": "Затвори",
+    "More": "Още",
+    "Toggle sidebar": "Покажи или скрий страничното меню"
 }

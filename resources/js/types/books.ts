@@ -39,3 +39,17 @@ export type AdminBookFilters = {
 export type BookCredit =
     | { id: number; name: string }
     | { id: null; name: string };
+
+/** Where a copy is: on the shelf, on loan, or lost. */
+export type CopyStatus = 'free' | 'circulating' | 'lost';
+
+/** A copy of a book, as staff see it (`BookCopyResource`). */
+export type AdminBookCopy = {
+    id: number;
+    status: CopyStatus;
+    added_at: string | null;
+    /** Who has the copy on loan. Always null until loans are built. */
+    borrower: { id: number; name: string } | null;
+    /** The loan the copy is out on. Always null until loans are built. */
+    loan_url: string | null;
+};

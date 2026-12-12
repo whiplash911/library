@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\Admin\AuthorController;
 use App\Http\Controllers\Api\V1\Admin\BookController;
+use App\Http\Controllers\Api\V1\Admin\BookCopyController;
+use App\Http\Controllers\Api\V1\Admin\LostBookCopyController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Admin\UserInvitationController;
 use App\Http\Controllers\Api\V1\ApiTokenController;
@@ -40,6 +42,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('books', [BookController::class, 'store'])->name('books.store');
             Route::get('books/{book}', [BookController::class, 'show'])->name('books.show');
             Route::put('books/{book}', [BookController::class, 'update'])->name('books.update');
+            Route::get('books/{book}/copies', [BookCopyController::class, 'index'])->name('books.copies.index');
+            Route::post('books/{book}/copies', [BookCopyController::class, 'store'])->name('books.copies.store');
+            Route::put('books/{book}/copies/{copy}/lost', LostBookCopyController::class)->scopeBindings()->name('books.copies.lost');
             Route::get('authors', [AuthorController::class, 'index'])->name('authors.index');
         });
     });

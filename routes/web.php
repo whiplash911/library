@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AuthenticatedSessionController as AdminSessionController;
 use App\Http\Controllers\Admin\AuthorController;
 use App\Http\Controllers\Admin\BookController;
+use App\Http\Controllers\Admin\BookCopyController;
+use App\Http\Controllers\Admin\LostBookCopyController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ReservationBookController;
 use App\Http\Controllers\Admin\ReservationController;
@@ -42,6 +44,8 @@ Route::prefix('administration')->name('admin.')->group(function () {
         Route::post('books', [BookController::class, 'store'])->name('books.store');
         Route::get('books/{book}/edit', [BookController::class, 'edit'])->name('books.edit');
         Route::put('books/{book}', [BookController::class, 'update'])->name('books.update');
+        Route::post('books/{book}/copies', [BookCopyController::class, 'store'])->name('books.copies.store');
+        Route::put('books/{book}/copies/{copy}/lost', LostBookCopyController::class)->scopeBindings()->name('books.copies.lost');
         Route::get('authors', [AuthorController::class, 'index'])->name('authors.index');
 
         Route::post('logout', [AdminSessionController::class, 'destroy'])->name('logout');

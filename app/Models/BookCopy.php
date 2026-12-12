@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $book_id
  * @property CopyStatus $status
  * @property CarbonImmutable|null $acquired_on
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['status', 'acquired_on'])]
 class BookCopy extends Model

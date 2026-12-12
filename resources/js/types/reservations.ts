@@ -55,3 +55,17 @@ export type AdminReservationDetail = {
 export type ReservationStatusOption = FilterOption & {
     value: ReservationStatus;
 };
+
+/** The signed-in member's reservation cart and limits, shared with every page. */
+export type ReservationState = {
+    /** The books in the cart, in the order they were added. */
+    books: CatalogueBook[];
+    /** When the cart is dropped unless it changes. Null when it's empty. */
+    expires_at: string | null;
+    /** Books in the member's pending and ready reservations. */
+    reserved_book_ids: number[];
+    open_reservations: number;
+    max_open_reservations: number;
+    /** The most books one reservation holds. */
+    max_books: number;
+};

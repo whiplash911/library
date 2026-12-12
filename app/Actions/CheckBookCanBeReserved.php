@@ -2,19 +2,23 @@
 
 namespace App\Actions;
 
+use App\Enums\ReservationStatus;
 use App\Models\Book;
+use App\Models\Reservation;
 use App\Models\User;
 
 /**
- * The rules for adding a book to what a member holds, shared by the cart and
- * by staff adding a book to a reservation:
+ * The rules for adding a book to a reservation, or to the cart that becomes
+ * one, shared by the cart and by staff adding a book to a reservation:
  *
  * - the library has a copy to lend;
  * - the member hasn't already reserved it (in a pending or ready reservation);
- * - the member stays within `library.max_active_reservations` books.
+ * - the reservation (or cart) holds fewer than `Reservation::MAX_BOOKS` books;
+ * - for a new reservation, the member has fewer than
+ *   `library.max_active_reservations` open (pending or ready) reservations.
  *
  * It returns which rule failed so each caller can word the error for its reader.
- * Callers lock the member's row first, so two requests can't both pass the limit.
+ * Callers lock the member's row first, so two requests can't both pass a limit.
  */
 class CheckBookCanBeReserved
 {
@@ -22,13 +26,16 @@ class CheckBookCanBeReserved
 
     public const string AlreadyReserved = 'already-reserved';
 
-    public const string OverLimit = 'over-limit';
+    public const string ReservationFull = 'reservation-full';
+
+    public const string TooManyReservations = 'too-many-reservations';
 
     /**
-     * @param  int  $alsoHolding  Books the member holds besides their active reservations, e.g. the cart's.
-     * @return self::NoCopies|self::AlreadyReserved|self::OverLimit|null The failed rule, or null when the book can be added.
+     * @param  int  $booksInTarget  Books already in the cart or reservation the book would join.
+     * @param  bool  $startsNewReservation  Whether the books will become a new reservation (the cart).
+     * @return self::NoCopies|self::AlreadyReserved|self::ReservationFull|self::TooManyReservations|null The failed rule, or null when the book can be added.
      */
-    public function handle(User $user, Book $book, int $alsoHolding = 0): ?string
+    public function handle(User $user, Book $book, int $booksInTarget, bool $startsNewReservation): ?string
     {
         if (! $book->availableCopies()->exists()) {
             return self::NoCopies;
@@ -38,17 +45,29 @@ class CheckBookCanBeReserved
             return self::AlreadyReserved;
         }
 
-        if ($user->activeReservedBooks()->count() + $alsoHolding >= $this->limit()) {
-            return self::OverLimit;
+        if ($startsNewReservation && $this->openReservations($user) >= $this->maxOpenReservations()) {
+            return self::TooManyReservations;
+        }
+
+        if ($booksInTarget >= Reservation::MAX_BOOKS) {
+            return self::ReservationFull;
         }
 
         return null;
     }
 
     /**
-     * How many books a member may hold at once.
+     * The member's pending and ready reservations.
      */
-    public function limit(): int
+    public function openReservations(User $user): int
+    {
+        return $user->reservations()->whereIn('status', ReservationStatus::active())->count();
+    }
+
+    /**
+     * How many open reservations a member may have at once.
+     */
+    public function maxOpenReservations(): int
     {
         return (int) config('library.max_active_reservations');
     }

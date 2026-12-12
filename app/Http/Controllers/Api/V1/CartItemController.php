@@ -21,9 +21,10 @@ class CartItemController extends Controller
      *
      * Starts a cart if the member has none. Adding a book that is already in
      * the cart is allowed and changes nothing. Refused if the library has no
-     * copies to lend, if the member has already reserved the book, or if the
-     * member's reservations plus cart would exceed the limit
-     * (`limits.max_books`). Keeps the cart for another 24 hours. Members only.
+     * copies to lend, if the member has already reserved the book, if the cart
+     * already holds `limits.max_books_per_reservation` books, or if the member
+     * already has `limits.max_open_reservations` pending or ready reservations.
+     * Keeps the cart for another 24 hours. Members only.
      */
     public function store(AddCartItemRequest $request, AddBookToCart $addBookToCart): JsonResponse
     {

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { BookIcon } from '@/components/library/book-icon';
 import { LanguageSwitcher } from '@/components/library/language-switcher';
+import { ReservationPanel } from '@/components/library/reservation-panel';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -31,6 +32,7 @@ export function SiteHeader() {
                 </Link>
                 <div className="flex items-center gap-3">
                     <LanguageSwitcher tone="dark" />
+                    <ReservationPanel triggerClassName={pillClassName} />
                     {auth.user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger

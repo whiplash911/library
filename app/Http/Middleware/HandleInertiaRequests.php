@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\BuildReservationState;
+use App\Models\Reservation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,6 +45,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->only('id', 'first_name', 'last_name', 'full_name'),
             ],
+            // The member's reservation cart and limits, for the Reserve buttons and the header panel.
+            'reservation' => fn (): ?array => $request->user() !== null && Gate::allows('create', Reservation::class)
+                ? app(BuildReservationState::class)->handle($request->user(), $request)
+                : null,
             'library' => [
                 'phone' => config('library.phone'),
                 'address' => config('library.address'),

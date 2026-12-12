@@ -38,6 +38,9 @@ class Reservation extends Model
     /** @use HasFactory<ReservationFactory> */
     use HasFactory;
 
+    /** The most books one reservation (or the cart that becomes one) may hold. */
+    public const int MAX_BOOKS = 5;
+
     /**
      * Get the attributes that should be cast.
      *

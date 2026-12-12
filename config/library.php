@@ -36,8 +36,8 @@ return [
     | Reservations
     |--------------------------------------------------------------------------
     |
-    | How many books a member may hold at once: the books in their active
-    | reservations (pending or ready for pick-up) plus the books in their cart.
+    | How many open reservations (pending or ready for pick-up) a member may
+    | have at once; each holds up to five books (Reservation::MAX_BOOKS).
     | And how many days a ready reservation waits at the front desk.
     |
     */

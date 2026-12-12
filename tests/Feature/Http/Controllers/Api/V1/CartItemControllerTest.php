@@ -98,11 +98,12 @@ class CartItemControllerTest extends TestCase
         $this->assertDatabaseEmpty('carts');
     }
 
-    public function test_rejects_a_book_past_the_limit_of_reservations_plus_cart_with_422(): void
+    public function test_rejects_a_book_past_the_limit_of_open_reservations_with_422(): void
     {
-        config(['library.max_active_reservations' => 3]);
+        config(['library.max_active_reservations' => 2]);
         $member = User::factory()->member()->create();
-        Reservation::factory()->for($member)->withBooks(2)->create();
+        Reservation::factory()->for($member)->withBooks(1)->create();
+        Reservation::factory()->for($member)->ready()->withBooks(1)->create();
         Reservation::factory()->for($member)->completed()->withBooks(1)->create();
         $cart = Cart::factory()->for($member)->create();
         $cart->books()->attach($this->lendableBook());

@@ -1,3 +1,4 @@
+import type { ReservationState } from './reservations';
 import type { FlashToast } from './ui';
 
 declare module '@inertiajs/core' {
@@ -23,6 +24,8 @@ declare module '@inertiajs/core' {
                     full_name: string | null;
                 } | null;
             };
+            /** Null for guests and staff, who can't reserve. */
+            reservation: ReservationState | null;
             library: {
                 phone: string | null;
                 address: string | null;

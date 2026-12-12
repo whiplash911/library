@@ -23,7 +23,7 @@ class CartControllerTest extends TestCase
             ->assertExactJson(['data' => [
                 'items' => [],
                 'expires_at' => null,
-                'limits' => ['max_books' => 5, 'reserved' => 0, 'remaining' => 5],
+                'limits' => ['max_books_per_reservation' => 5, 'max_open_reservations' => 5, 'open_reservations' => 0, 'remaining_books' => 5],
             ]]);
     }
 
@@ -43,7 +43,7 @@ class CartControllerTest extends TestCase
             ->assertJsonPath('data.items.0.book.copies_available', 1)
             ->assertJsonPath('data.items.1.book.title', 'Тютюн')
             ->assertJsonPath('data.expires_at', $cart->expires_at->toIso8601String())
-            ->assertJsonPath('data.limits.remaining', 3);
+            ->assertJsonPath('data.limits.remaining_books', 3);
     }
 
     public function test_returns_an_empty_cart_and_deletes_the_old_one_once_expired(): void

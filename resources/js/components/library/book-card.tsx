@@ -1,11 +1,21 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import { toast } from 'sonner';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslateFn } from '@/hooks/use-translation';
 import { isToday, relativeDate } from '@/lib/relative-date';
 import { cn } from '@/lib/utils';
 import { login } from '@/routes';
-import type { CatalogueBook } from '@/types';
+import {
+    destroy as removeFromReservation,
+    store as addToReservation,
+} from '@/routes/reservation/books';
+import type { CatalogueBook, ReservationState } from '@/types';
 
 /** Cover colours from the brand palette, until books have cover images. */
 const coverColours = [
@@ -25,14 +35,10 @@ const actionClassName =
     'mt-auto min-h-11 cursor-pointer rounded-[10px] border border-terracotta text-[15px] font-semibold';
 
 export function BookCard({ book }: { book: CatalogueBook }) {
-    const { auth } = usePage().props;
+    const { auth, reservation } = usePage().props;
     const { t, locale } = useTranslation();
     const addedBadge = addedLabel(book.added_at, locale, t);
     const isAvailable = book.copies_available > 0;
-    const actionLabel = isAvailable ? t('Reserve') : t('Join waitlist');
-    const actionStyle = isAvailable
-        ? 'bg-terracotta text-white hover:bg-terracotta-dark'
-        : 'bg-paper text-terracotta hover:bg-sand';
 
     return (
         <article className="flex flex-col gap-2.5">
@@ -82,32 +88,164 @@ export function BookCard({ book }: { book: CatalogueBook }) {
                             : t(':count copies on the shelf', {
                                   count: book.copies_available,
                               })
-                        : t('On loan · join waitlist')}
+                        : t('All copies are out')}
                 </p>
             </div>
             {auth.user ? (
-                <button
-                    type="button"
-                    onClick={() =>
-                        toast.info(t('Online reservations are coming soon.'))
-                    }
-                    className={cn(actionClassName, actionStyle)}
-                >
-                    {actionLabel}
-                </button>
+                reservation && (
+                    <ReserveButton book={book} reservation={reservation} />
+                )
             ) : (
                 <Link
                     href={login()}
                     className={cn(
                         actionClassName,
-                        actionStyle,
+                        isAvailable
+                            ? 'bg-terracotta text-white hover:bg-terracotta-dark'
+                            : 'bg-paper text-terracotta hover:bg-sand',
                         'flex items-center justify-center no-underline',
                     )}
                 >
-                    {actionLabel}
+                    {isAvailable ? t('Reserve') : t('Not available')}
                 </Link>
             )}
         </article>
+    );
+}
+
+/**
+ * The Reserve button for a signed-in member: adds the book to their
+ * reservation, or takes it out again. Disabled, with the reason in a tooltip,
+ * when the book can't be added.
+ */
+function ReserveButton({
+    book,
+    reservation,
+}: {
+    book: CatalogueBook;
+    reservation: ReservationState;
+}) {
+    const { t } = useTranslation();
+    const [isSending, setIsSending] = useState(false);
+    const isInCart = reservation.books.some((item) => item.id === book.id);
+
+    const options = {
+        preserveScroll: true,
+        onStart: () => setIsSending(true),
+        onFinish: () => setIsSending(false),
+        onError: (errors: Record<string, string>) => {
+            const message = errors.book_id ?? Object.values(errors)[0];
+
+            if (message) {
+                toast.error(message);
+            }
+        },
+    };
+
+    if (isInCart) {
+        return (
+            <button
+                type="button"
+                disabled={isSending}
+                onClick={() =>
+                    router.delete(removeFromReservation.url(book.id), options)
+                }
+                aria-label={t('Remove “:title” from your reservation', {
+                    title: book.title,
+                })}
+                className={cn(
+                    actionClassName,
+                    'group bg-sand text-rust hover:bg-paper disabled:cursor-wait',
+                )}
+            >
+                <span className="group-hover:hidden">
+                    {t('In your reservation ✓')}
+                </span>
+                <span className="hidden group-hover:inline">{t('Remove')}</span>
+            </button>
+        );
+    }
+
+    const blockedReason = reservation.reserved_book_ids.includes(book.id)
+        ? {
+              label: t('Reserved'),
+              reason: t("You've already reserved this book."),
+          }
+        : book.copies_available === 0
+          ? {
+                label: t('Not available'),
+                reason: t('No copy on the shelf right now.'),
+            }
+          : reservation.open_reservations >= reservation.max_open_reservations
+            ? {
+                  label: t('Reserve'),
+                  reason: t(
+                      "You've reached the maximum of :max open reservations.",
+                      { max: reservation.max_open_reservations },
+                  ),
+              }
+            : reservation.books.length >= reservation.max_books
+              ? {
+                    label: t('Reserve'),
+                    reason: t('A reservation holds at most :max books.', {
+                        max: reservation.max_books,
+                    }),
+                }
+              : null;
+
+    if (blockedReason) {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    {/* A disabled button gets no hover or focus, so the wrapper carries the tooltip. */}
+                    <span
+                        tabIndex={0}
+                        className="mt-auto flex rounded-[10px] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-apricot"
+                    >
+                        <button
+                            type="button"
+                            disabled
+                            aria-describedby={`reserve-reason-${book.id}`}
+                            className={cn(
+                                actionClassName,
+                                'mt-0 w-full cursor-not-allowed border-field-border bg-cream text-ink-muted',
+                            )}
+                        >
+                            {blockedReason.label}
+                        </button>
+                        <span
+                            id={`reserve-reason-${book.id}`}
+                            className="sr-only"
+                        >
+                            {blockedReason.reason}
+                        </span>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent className="bg-rust px-3 py-2 text-sm text-cream [&>svg]:bg-rust [&>svg]:fill-rust">
+                    {blockedReason.reason}
+                </TooltipContent>
+            </Tooltip>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            disabled={isSending}
+            onClick={() =>
+                router.post(
+                    addToReservation.url(),
+                    { book_id: book.id },
+                    options,
+                )
+            }
+            className={cn(
+                actionClassName,
+                'bg-terracotta text-white hover:bg-terracotta-dark disabled:cursor-wait',
+            )}
+        >
+            {isSending ? t('Adding…') : t('Reserve')}
+        </button>
     );
 }
 

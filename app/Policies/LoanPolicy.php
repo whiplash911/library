@@ -17,6 +17,15 @@ class LoanPolicy
     }
 
     /**
+     * Determine whether the user can list their own loans. The list is always
+     * scoped to them, so any account that can sign in may.
+     */
+    public function viewOwn(User $user): bool
+    {
+        return $user->canLogIn();
+    }
+
+    /**
      * Determine whether the user can open a loan.
      */
     public function view(User $user, Loan $loan): bool

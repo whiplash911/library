@@ -20,11 +20,11 @@ Known shortcuts to pay back, most urgent first. Remove an item once it's done.
 
 **To do:** Read the genre filter from the `genres` table, and decide how staff name genres in both languages.
 
-## 4. Members can't see their loans
+## 4. Members aren't reminded about return dates
 
-**Problem:** Loans exist only for staff ([ADR 18](adr/0018-loans.md)). Members have no page or API endpoint for what they have out and when it's due.
+**Problem:** Members see their loans and return dates on their profile and through the API ([ADR 19](adr/0019-member-profile.md)), but nothing reminds them before a book is due or once it is overdue.
 
-**To do:** Add the member's loans to their account page and to the API, and decide whether to remind them before the return date.
+**To do:** Decide whether and when to send a reminder (email or app notification), and build it.
 
 ## 5. A loan's return date can't be changed
 

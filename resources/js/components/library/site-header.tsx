@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useTranslation } from '@/hooks/use-translation';
-import { home, login, logout } from '@/routes';
+import { home, login, logout, profile } from '@/routes';
 
 const pillClassName =
     'flex min-h-11 items-center gap-2.5 rounded-full border border-cream/30 pr-1.5 pl-3.5 font-semibold text-cream no-underline hover:bg-cream/8 hover:text-cream';
@@ -55,6 +55,14 @@ export function SiteHeader() {
                                     {auth.user.full_name}
                                 </DropdownMenuLabel>
                                 <DropdownMenuSeparator className="bg-line" />
+                                <DropdownMenuItem asChild>
+                                    <Link
+                                        href={profile()}
+                                        className="w-full cursor-pointer text-[15px] text-ink no-underline"
+                                    >
+                                        {t('My loans and reservations')}
+                                    </Link>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem asChild>
                                     <Link
                                         href={logout()}

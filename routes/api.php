@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\CartCheckoutController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CartItemController;
 use App\Http\Controllers\Api\V1\CurrentUserController;
+use App\Http\Controllers\Api\V1\LoanController as MemberLoanController;
 use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\ReservationController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
         Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+
+        Route::get('loans', [MemberLoanController::class, 'index'])->name('loans.index');
 
         Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('users', [UserController::class, 'store'])->name('users.store');

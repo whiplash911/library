@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { home as adminHome, logout } from '@/routes/admin';
 import { index as reservationsIndex } from '@/routes/admin/reservations';
+import { index as booksIndex } from '@/routes/admin/books';
 import { index as usersIndex } from '@/routes/admin/users';
 
 const menuItemClassName =
@@ -42,7 +43,14 @@ export function AdminSidebar() {
                 isCurrent: isCurrentOrParentUrl(usersIndex()),
             },
         },
-        { label: t('Books'), icon: <BooksIcon /> },
+        {
+            label: t('Books'),
+            icon: <BooksIcon />,
+            page: {
+                href: booksIndex(),
+                isCurrent: isCurrentOrParentUrl(booksIndex()),
+            },
+        },
         {
             label: t('Reservations'),
             icon: <ReservationsIcon />,

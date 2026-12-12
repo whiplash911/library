@@ -39,7 +39,6 @@ export default function Catalogue({
             {
                 q: next.q || undefined,
                 genre: next.genre ?? undefined,
-                format: next.format ?? undefined,
                 language: next.language ?? undefined,
                 added: next.added ?? undefined,
                 available: next.available ? 1 : undefined,
@@ -52,7 +51,6 @@ export default function Catalogue({
     const isBrowsingNewest =
         !filters.q &&
         !filters.genre &&
-        !filters.format &&
         !filters.language &&
         !filters.added &&
         !filters.available;
@@ -146,13 +144,6 @@ export default function Catalogue({
                         ))}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                        <FilterSelect
-                            label={t('Format')}
-                            emptyLabel={t('All formats')}
-                            value={filters.format}
-                            options={options.formats}
-                            onChange={(format) => applyFilters({ format })}
-                        />
                         <FilterSelect
                             label={t('Language')}
                             emptyLabel={t('Any language')}

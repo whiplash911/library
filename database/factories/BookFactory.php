@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\BookFormat;
 use App\Models\Book;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -15,7 +14,7 @@ class BookFactory extends Factory
     public const int COVER_COUNT = 12;
 
     /**
-     * Define the model's default state: a printed book in Bulgarian.
+     * Define the model's default state: a book in Bulgarian.
      *
      * @return array<string, mixed>
      */
@@ -25,7 +24,6 @@ class BookFactory extends Factory
             'title' => rtrim(fake()->sentence(3), '.'),
             'isbn' => fake()->unique()->isbn13(),
             'language' => 'bg',
-            'format' => BookFormat::Print,
             'publisher' => fake()->company(),
             'published_year' => fake()->numberBetween(1950, (int) now()->year),
             'pages' => fake()->numberBetween(80, 900),
@@ -45,15 +43,5 @@ class BookFactory extends Factory
     public function inEnglish(): static
     {
         return $this->state(fn (array $attributes): array => ['language' => 'en']);
-    }
-
-    public function largePrint(): static
-    {
-        return $this->state(fn (array $attributes): array => ['format' => BookFormat::LargePrint]);
-    }
-
-    public function audiobook(): static
-    {
-        return $this->state(fn (array $attributes): array => ['format' => BookFormat::Audiobook, 'pages' => null]);
     }
 }

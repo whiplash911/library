@@ -78,7 +78,6 @@ class ReservationController extends Controller
                     collect($listCatalogueBooks->handle([
                         'q' => $bookSearch,
                         'genre' => null,
-                        'format' => null,
                         'language' => null,
                         'added' => null,
                         'available' => false,

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\BookFormat;
 use App\Enums\CopyStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\BookFactory;
@@ -16,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A catalogue record: one title in one language and format.
+ * A catalogue record: one physical book, in one language.
  *
  * The library lends physical copies of it (`copies`). `created_at` is when the
  * record was added to the catalogue.
@@ -25,7 +24,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $title
  * @property string|null $isbn
  * @property string $language
- * @property BookFormat $format
  * @property string|null $publisher
  * @property int|null $published_year
  * @property int|null $pages
@@ -35,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $updated_at
  * @property-read string|null $cover_url
  */
-#[Fillable(['title', 'isbn', 'language', 'format', 'publisher', 'published_year', 'pages', 'description', 'cover_image'])]
+#[Fillable(['title', 'isbn', 'language', 'publisher', 'published_year', 'pages', 'description', 'cover_image'])]
 class Book extends Model
 {
     /** @use HasFactory<BookFactory> */
@@ -49,7 +47,6 @@ class Book extends Model
     protected function casts(): array
     {
         return [
-            'format' => BookFormat::class,
             'published_year' => 'integer',
             'pages' => 'integer',
         ];
@@ -92,18 +89,29 @@ class Book extends Model
     }
 
     /**
-     * Copies that are part of the lending collection.
+     * Copies on the shelf that can be lent now.
      *
      * @return HasMany<BookCopy, $this>
      */
-    public function circulatingCopies(): HasMany
+    public function availableCopies(): HasMany
     {
-        return $this->copies()->where('status', CopyStatus::Circulating);
+        return $this->copies()->where('status', CopyStatus::Free);
+    }
+
+    /**
+     * Copies the library still holds: free or on loan. Lost copies are kept
+     * for the records but not counted.
+     *
+     * @return HasMany<BookCopy, $this>
+     */
+    public function countedCopies(): HasMany
+    {
+        return $this->copies()->where('status', '!=', CopyStatus::Lost);
     }
 
     /**
      * Load what the catalogue shows for a book: authors, genres and the number
-     * of circulating copies as `copies_available`.
+     * of free copies as `copies_available`.
      *
      * @param  Builder<self>  $query
      */
@@ -112,7 +120,7 @@ class Book extends Model
     {
         $query
             ->with(['authors:id,name', 'genres:id,slug'])
-            ->withCount('circulatingCopies as copies_available');
+            ->withCount('availableCopies as copies_available');
     }
 
     /**

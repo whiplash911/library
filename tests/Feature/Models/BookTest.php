@@ -23,14 +23,15 @@ class BookTest extends TestCase
         $this->assertSame(['Първо Име', 'Второ Име'], $book->authors()->pluck('name')->all());
     }
 
-    public function test_circulating_copies_exclude_lost_withdrawn_and_in_repair_copies(): void
+    public function test_available_copies_are_free_and_counted_copies_leave_out_lost_ones(): void
     {
         $book = Book::factory()->create();
         BookCopy::factory()->for($book)->count(2)->create();
+        BookCopy::factory()->for($book)->status(CopyStatus::Circulating)->create();
         BookCopy::factory()->for($book)->status(CopyStatus::Lost)->create();
-        BookCopy::factory()->for($book)->status(CopyStatus::InRepair)->create();
 
-        $this->assertSame(2, $book->circulatingCopies()->count());
+        $this->assertSame(2, $book->availableCopies()->count());
+        $this->assertSame(3, $book->countedCopies()->count());
         $this->assertSame(4, $book->copies()->count());
     }
 

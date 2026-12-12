@@ -21,7 +21,7 @@ class CatalogueBookResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @return array{id: int, title: string, author: string, genre: string|null, format: string, language: string, cover_url: string|null, added_at: string|null, copies_available: int}
+     * @return array{id: int, title: string, author: string, genre: string|null, language: string, cover_url: string|null, added_at: string|null, copies_available: int}
      */
     public function toArray(Request $request): array
     {
@@ -31,7 +31,6 @@ class CatalogueBookResource extends JsonResource
             /** All authors in credit order, comma-separated. */
             'author' => $this->authors->map(fn (Author $author): string => $author->name)->join(', '),
             'genre' => $this->genres->map(fn (Genre $genre): string => $genre->slug)->first(),
-            'format' => $this->format->value,
             'language' => $this->language,
             'cover_url' => $this->cover_url,
             'added_at' => $this->created_at?->toIso8601String(),

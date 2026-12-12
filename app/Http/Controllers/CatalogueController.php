@@ -25,7 +25,6 @@ class CatalogueController extends Controller
             'filters' => $filters,
             'options' => [
                 'genres' => $this->options(ListCatalogueBooks::GENRES),
-                'formats' => $this->options(ListCatalogueBooks::FORMATS),
                 'languages' => $this->options(ListCatalogueBooks::LANGUAGES),
                 'added' => $this->options(ListCatalogueBooks::ADDED),
                 'sorts' => $this->options(ListCatalogueBooks::SORTS),
@@ -37,7 +36,7 @@ class CatalogueController extends Controller
      * Read the filters from the query string. Unknown values fall back to
      * "no filter" so a stale or hand-edited link still shows the catalogue.
      *
-     * @return array{q: string, genre: string|null, format: string|null, language: string|null, added: string|null, available: bool, sort: string}
+     * @return array{q: string, genre: string|null, language: string|null, added: string|null, available: bool, sort: string}
      */
     private function filtersFrom(Request $request): array
     {
@@ -48,7 +47,6 @@ class CatalogueController extends Controller
         return [
             'q' => $request->string('q')->trim()->limit(100, '')->value(),
             'genre' => $allowed('genre', ListCatalogueBooks::GENRES),
-            'format' => $allowed('format', ListCatalogueBooks::FORMATS),
             'language' => $allowed('language', ListCatalogueBooks::LANGUAGES),
             'added' => $allowed('added', ListCatalogueBooks::ADDED),
             'available' => $request->boolean('available'),

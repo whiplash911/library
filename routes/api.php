@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AuthorController;
+use App\Http\Controllers\Api\V1\Admin\BookController;
 use App\Http\Controllers\Api\V1\Admin\UserController;
 use App\Http\Controllers\Api\V1\Admin\UserInvitationController;
 use App\Http\Controllers\Api\V1\ApiTokenController;
@@ -33,6 +35,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('users', [UserController::class, 'store'])->name('users.store');
             Route::post('users/{user}/invitation', [UserInvitationController::class, 'store'])->name('users.invitation.store');
+
+            Route::get('books', [BookController::class, 'index'])->name('books.index');
+            Route::post('books', [BookController::class, 'store'])->name('books.store');
+            Route::get('books/{book}', [BookController::class, 'show'])->name('books.show');
+            Route::put('books/{book}', [BookController::class, 'update'])->name('books.update');
+            Route::get('authors', [AuthorController::class, 'index'])->name('authors.index');
         });
     });
 });

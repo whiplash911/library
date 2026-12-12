@@ -33,7 +33,7 @@ class ReserveCartBooks
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
             $cart = $this->findActiveCart->handle($user);
-            $books = $cart?->books()->withCount('circulatingCopies')->orderBy('cart_items.id')->get();
+            $books = $cart?->books()->withCount('availableCopies')->orderBy('cart_items.id')->get();
 
             if ($cart === null || $books === null || $books->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => __('Your cart is empty.')]);
@@ -46,7 +46,7 @@ class ReserveCartBooks
             $problems = [];
 
             foreach ($books as $book) {
-                if ((int) $book->getAttribute('circulating_copies_count') === 0) {
+                if ((int) $book->getAttribute('available_copies_count') === 0) {
                     $problems[] = __(':title can no longer be reserved: the library has no copies to lend.', ['title' => $book->title]);
                 } elseif ($alreadyReserved->contains($book->id)) {
                     $problems[] = __('You have already reserved :title.', ['title' => $book->title]);

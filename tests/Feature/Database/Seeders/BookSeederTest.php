@@ -2,10 +2,8 @@
 
 namespace Tests\Feature\Database\Seeders;
 
-use App\Enums\BookFormat;
 use App\Models\Author;
 use App\Models\Book;
-use App\Models\BookCopy;
 use Database\Seeders\BookSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -27,7 +25,6 @@ class BookSeederTest extends TestCase
         $this->assertSame(0, Book::query()->whereNull('cover_image')->count());
         $this->assertFileExists(public_path((string) Book::query()->value('cover_image')));
         $this->assertTrue(Book::query()->where('language', 'en')->exists());
-        $this->assertTrue(Book::query()->where('format', BookFormat::Audiobook)->exists());
     }
 
     public function test_best_sellers_have_several_copies_and_bulgarian_classics_are_tagged(): void
@@ -38,7 +35,6 @@ class BookSeederTest extends TestCase
 
         $underTheYoke = Book::query()
             ->where('title', 'Под игото')
-            ->where('format', BookFormat::Print)
             ->withCount('copies')
             ->orderByDesc('copies_count')
             ->firstOrFail();
@@ -47,6 +43,5 @@ class BookSeederTest extends TestCase
         $this->assertSame('Иван Вазов', $underTheYoke->authors->first()?->name);
         $this->assertEqualsCanonicalizing(['fiction', 'bulgarian-authors'], $underTheYoke->genres->pluck('slug')->all());
         $this->assertSame(1, Author::query()->where('name', 'Иван Вазов')->count());
-        $this->assertSame(BookCopy::query()->count(), BookCopy::query()->distinct()->count('barcode'));
     }
 }

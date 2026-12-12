@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useComingSoon } from '@/hooks/use-coming-soon';
 import { useTranslation } from '@/hooks/use-translation';
+import { create as addBook } from '@/routes/admin/books';
 import { create as registerUser } from '@/routes/admin/users';
 
 const buttonClassName =
@@ -51,13 +52,12 @@ export function AdminTopbar() {
                 >
                     {t('Register member')}
                 </Link>
-                <button
-                    type="button"
-                    onClick={comingSoon}
-                    className={`${buttonClassName} border-0 bg-admin-primary font-semibold text-white hover:bg-admin-primary-hover`}
+                <Link
+                    href={addBook()}
+                    className={`${buttonClassName} inline-flex items-center border-0 bg-admin-primary font-semibold text-white no-underline hover:bg-admin-primary-hover`}
                 >
                     {t('+ Add book')}
-                </button>
+                </Link>
             </div>
         </header>
     );
